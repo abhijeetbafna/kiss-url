@@ -1,15 +1,33 @@
 import express from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
+import { rateLimit } from 'express-rate-limit';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { db } from './db.js';
 import { requireAuth, requireWorkspaceAccess, JWT_SECRET } from './middleware/auth.js';
+import { safeFetch } from './security/urlGuard.js';
+
+// Demo login is only available outside production unless explicitly enabled.
+const DEMO_LOGIN_ENABLED = process.env.ENABLE_DEMO_LOGIN === 'true' ||
+  (process.env.ENABLE_DEMO_LOGIN !== 'false' && process.env.NODE_ENV !== 'production');
 
 const app = express();
 const PORT = process.env.PORT || 5189;
 
-app.use(cors());
-app.use(express.json());
+const allowedOrigin = process.env.CORS_ORIGIN;
+app.use(helmet());
+app.use(cors(allowedOrigin ? { origin: allowedOrigin } : undefined));
+app.use(express.json({ limit: '1mb' }));
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false
+});
+
+app.use(['/api/auth/login', '/api/auth/register', '/api/auth/demo'], authLimiter);
 
 // Seed initial default demo data if needed
 const seedInitialDataIfNeeded = () => {
@@ -137,6 +155,9 @@ app.post('/api/auth/register', (req, res) => {
 
 // 1-Click Demo Login Route (Guaranteed Instant Setup & Access)
 app.post('/api/auth/demo', (req, res) => {
+  if (!DEMO_LOGIN_ENABLED) {
+    return res.status(404).json({ error: 'Not found' });
+  }
   seedInitialDataIfNeeded();
   let demoUser = db.getUserByEmail('demo@kissurl.dev');
   if (!demoUser) {
@@ -278,7 +299,9 @@ app.patch('/api/workspaces/:workspaceId', requireAuth, requireWorkspaceAccess, (
     return res.status(403).json({ error: 'Only the workspace owner can update workspace details' });
   }
 
-  const updated = db.updateWorkspace(req.params.workspaceId, req.body);
+  const allowed = ['name', 'icon', 'color', 'description'];
+  const updates = Object.fromEntries(allowed.filter((key) => Object.hasOwn(req.body, key)).map((key) => [key, req.body[key]]));
+  const updated = db.updateWorkspace(req.params.workspaceId, updates);
   return res.json(updated);
 });
 
@@ -348,7 +371,9 @@ app.patch('/api/workspaces/:workspaceId/links/:linkId', requireAuth, requireWork
     return res.status(404).json({ error: 'Link not found in this workspace' });
   }
 
-  const updated = db.updateLink(req.params.linkId, req.body);
+  const allowed = ['targetUrl', 'slug', 'domain', 'title', 'tags', 'socialOg', 'routing', 'protection', 'splitTesting', 'geoRouting', 'pixels'];
+  const updates = Object.fromEntries(allowed.filter((key) => Object.hasOwn(req.body, key)).map((key) => [key, req.body[key]]));
+  const updated = db.updateLink(req.params.linkId, updates);
   return res.json(updated);
 });
 
@@ -392,7 +417,9 @@ app.get('/api/workspaces/:workspaceId/bio', requireAuth, requireWorkspaceAccess,
 
 // Save bio page
 app.post('/api/workspaces/:workspaceId/bio', requireAuth, requireWorkspaceAccess, (req, res) => {
-  const page = db.saveBioPage({ workspaceId: req.params.workspaceId, ...req.body });
+  const allowed = ['handle', 'name', 'tagline', 'bio', 'avatarUrl', 'theme', 'socials', 'links'];
+  const pageData = Object.fromEntries(allowed.filter((key) => Object.hasOwn(req.body, key)).map((key) => [key, req.body[key]]));
+  const page = db.saveBioPage({ ...pageData, workspaceId: req.params.workspaceId });
   return res.json(page);
 });
 
@@ -417,6 +444,10 @@ app.post('/api/workspaces/:workspaceId/domains', requireAuth, requireWorkspaceAc
 });
 
 app.delete('/api/workspaces/:workspaceId/domains/:domainId', requireAuth, requireWorkspaceAccess, (req, res) => {
+  const domain = db.getCustomDomainById(req.params.domainId);
+  if (!domain || domain.workspaceId !== req.params.workspaceId) {
+    return res.status(404).json({ error: 'Domain not found in this workspace' });
+  }
   db.deleteCustomDomain(req.params.domainId);
   return res.json({ success: true });
 });
@@ -466,13 +497,19 @@ app.post('/api/workspaces/:workspaceId/webhooks', requireAuth, requireWorkspaceA
 });
 
 app.patch('/api/workspaces/:workspaceId/webhooks/:webhookId', requireAuth, requireWorkspaceAccess, (req, res) => {
-  const updated = db.updateWorkspaceWebhook(req.params.webhookId, req.body);
+  const hook = db.getWorkspaceWebhooks(req.params.workspaceId).find((item) => item.id === req.params.webhookId);
+  if (!hook) return res.status(404).json({ error: 'Webhook not found in this workspace' });
+  const allowed = ['name', 'url', 'events', 'active'];
+  const updates = Object.fromEntries(allowed.filter((key) => Object.hasOwn(req.body, key)).map((key) => [key, req.body[key]]));
+  const updated = db.updateWorkspaceWebhook(req.params.workspaceId, req.params.webhookId, updates);
   if (!updated) return res.status(404).json({ error: 'Webhook not found' });
   return res.json(updated);
 });
 
 app.delete('/api/workspaces/:workspaceId/webhooks/:webhookId', requireAuth, requireWorkspaceAccess, (req, res) => {
-  db.deleteWorkspaceWebhook(req.params.webhookId);
+  const hook = db.getWorkspaceWebhooks(req.params.workspaceId).find((item) => item.id === req.params.webhookId);
+  if (!hook) return res.status(404).json({ error: 'Webhook not found in this workspace' });
+  db.deleteWorkspaceWebhook(req.params.workspaceId, req.params.webhookId);
   return res.json({ success: true });
 });
 
@@ -500,14 +537,14 @@ app.post('/api/workspaces/:workspaceId/webhooks/:webhookId/test', requireAuth, r
   };
 
   try {
-    // Attempt real HTTP POST if valid URL
-    const response = await fetch(hook.url, {
+    const response = await safeFetch(hook.url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'User-Agent': 'KissURL-Webhook-Agent/2.0',
         'X-KissURL-Event': 'test.ping'
       },
+      redirect: 'manual',
       body: JSON.stringify(testPayload),
       signal: AbortSignal.timeout(4000)
     }).catch(err => ({ ok: false, status: 500, statusText: err.message }));
@@ -533,36 +570,29 @@ app.post('/api/workspaces/:workspaceId/webhooks/:webhookId/test', requireAuth, r
 // 5. DESTINATION HEALTH SENTINEL
 // ==========================================
 
-app.post('/api/links/health-check', async (req, res) => {
+app.post('/api/links/health-check', requireAuth, async (req, res) => {
   const { url } = req.body;
   if (!url) return res.status(400).json({ error: 'URL is required' });
 
   const start = Date.now();
   try {
-    const target = url.startsWith('http') ? url : `https://${url}`;
-    const response = await fetch(target, {
-      method: 'HEAD',
-      headers: { 'User-Agent': 'KissURL-Sentinel/2.0' },
-      signal: AbortSignal.timeout(5000)
-    }).catch(async () => {
-      // Fallback to GET with limit
-      return await fetch(target, {
-        method: 'GET',
-        headers: { 'User-Agent': 'KissURL-Sentinel/2.0' },
-        signal: AbortSignal.timeout(5000)
-      });
+    const candidate = url.startsWith('http') ? url : `https://${url}`;
+    const fetchOpts = { redirect: 'manual', headers: { 'User-Agent': 'KissURL-Sentinel/2.0' }, signal: AbortSignal.timeout(5000) };
+    const response = await safeFetch(candidate, { ...fetchOpts, method: 'HEAD' }).catch(async () => {
+      // Fallback to GET
+      return await safeFetch(candidate, { ...fetchOpts, method: 'GET' });
     });
 
     const latencyMs = Date.now() - start;
     const isHealthy = response.status >= 200 && response.status < 400;
 
     return res.json({
-      url: target,
+      url: candidate,
       status: response.status,
       statusText: response.statusText,
       latencyMs,
       isHealthy,
-      isHttps: target.startsWith('https://'),
+      isHttps: candidate.startsWith('https://'),
       checkedAt: new Date().toISOString()
     });
   } catch (err) {
@@ -635,20 +665,20 @@ app.get('/api/public/resolve/:slug', (req, res) => {
     };
 
     webhooks.forEach(hook => {
-      fetch(hook.url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'User-Agent': 'KissURL-Webhook-Agent/2.0',
-          'X-KissURL-Event': 'click.created'
-        },
-        body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(3000)
-      }).then(r => {
-        db.recordWebhookDelivery(hook.id, r.ok);
-      }).catch(() => {
-        db.recordWebhookDelivery(hook.id, false);
-      });
+          safeFetch(hook.url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'User-Agent': 'KissURL-Webhook-Agent/2.0',
+            'X-KissURL-Event': 'click.created'
+          },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(3000)
+        }).then(r => {
+          db.recordWebhookDelivery(hook.id, r.ok);
+        }).catch(() => {
+          db.recordWebhookDelivery(hook.id, false);
+        });
     });
   }
 

@@ -1,4 +1,5 @@
 import fs from 'fs';
+import crypto from 'node:crypto';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -6,7 +7,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const DATA_DIR = path.join(__dirname, 'data');
-const DB_FILE = path.join(DATA_DIR, 'kissurl.db.json');
+const DB_FILE = process.env.KISSURL_DB_FILE
+  ? path.resolve(process.env.KISSURL_DB_FILE)
+  : path.join(DATA_DIR, 'kissurl.db.json');
 
 // Ensure data directory exists
 if (!fs.existsSync(DATA_DIR)) {
@@ -148,10 +151,12 @@ class PersistentDB {
   updateWorkspace(workspaceId, data) {
     const index = this.db.workspaces.findIndex(w => w.id === workspaceId);
     if (index === -1) return null;
+    const allowed = ['name', 'icon', 'color', 'description'];
+    const updates = Object.fromEntries(allowed.filter((key) => Object.hasOwn(data, key)).map((key) => [key, data[key]]));
 
     this.db.workspaces[index] = {
       ...this.db.workspaces[index],
-      ...data,
+      ...updates,
       updatedAt: new Date().toISOString()
     };
     this.save();
@@ -237,10 +242,12 @@ class PersistentDB {
   updateLink(linkId, data) {
     const index = this.db.links.findIndex(l => l.id === linkId);
     if (index === -1) return null;
+    const allowed = ['targetUrl', 'slug', 'domain', 'title', 'tags', 'socialOg', 'routing', 'protection', 'splitTesting', 'geoRouting', 'pixels'];
+    const updates = Object.fromEntries(allowed.filter((key) => Object.hasOwn(data, key)).map((key) => [key, data[key]]));
 
     this.db.links[index] = {
       ...this.db.links[index],
-      ...data,
+      ...updates,
       updatedAt: new Date().toISOString()
     };
     this.save();
@@ -419,6 +426,10 @@ class PersistentDB {
     return this.db.custom_domains.filter(d => d.workspaceId === workspaceId);
   }
 
+  getCustomDomainById(domainId) {
+    return this.db.custom_domains.find(d => d.id === domainId) || null;
+  }
+
   addCustomDomain({ workspaceId, domain }) {
     const clean = domain.toLowerCase().trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
     const newDomain = {
@@ -456,11 +467,13 @@ class PersistentDB {
   }
 
   saveErrorBranding(workspaceId, settings) {
+    const allowed = ['customTitle', 'customMessage', 'brandName', 'logoIcon', 'supportUrl'];
+    const updates = Object.fromEntries(allowed.filter((key) => Object.hasOwn(settings, key)).map((key) => [key, settings[key]]));
     const index = this.db.error_branding.findIndex(e => e.workspaceId === workspaceId);
     if (index >= 0) {
-      this.db.error_branding[index] = { ...this.db.error_branding[index], ...settings };
+      this.db.error_branding[index] = { ...this.db.error_branding[index], ...updates };
     } else {
-      this.db.error_branding.push({ workspaceId, ...settings });
+      this.db.error_branding.push({ workspaceId, ...updates });
     }
     this.save();
     return this.getErrorBranding(workspaceId);
@@ -488,10 +501,12 @@ class PersistentDB {
 
   saveWorkspacePixels(workspaceId, settings) {
     if (!this.db.pixels) this.db.pixels = [];
+    const allowed = ['metaPixelId', 'gaMeasurementId', 'gtmId', 'tiktokPixelId', 'linkedinPartnerId', 'twitterPixelId', 'pinterestTagId', 'customHeadScript'];
+    const updates = Object.fromEntries(allowed.filter((key) => Object.hasOwn(settings, key)).map((key) => [key, settings[key]]));
     const index = this.db.pixels.findIndex(p => p.workspaceId === workspaceId);
     const updated = {
       workspaceId,
-      ...settings,
+      ...updates,
       updatedAt: new Date().toISOString()
     };
     if (index >= 0) {
@@ -510,7 +525,7 @@ class PersistentDB {
     return this.db.webhooks.filter(w => w.workspaceId === workspaceId);
   }
 
-  createWorkspaceWebhook({ workspaceId, name, url, events = ['click.created', 'milestone.reached'], secret = '' }) {
+  createWorkspaceWebhook({ workspaceId, name, url, events = ['click.created', 'milestone.reached'],   secret = '' }) {
     if (!this.db.webhooks) this.db.webhooks = [];
     const newHook = {
       id: 'wh_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6),
@@ -518,7 +533,7 @@ class PersistentDB {
       name: name || 'Custom Webhook',
       url: url.trim(),
       events: Array.isArray(events) ? events : ['click.created'],
-      secret: secret || 'whsec_' + Math.random().toString(36).substring(2, 12),
+      secret: secret || `whsec_${crypto.randomBytes(32).toString('hex')}`,
       active: true,
       deliveriesCount: 0,
       lastDeliveryStatus: 'pending',
@@ -531,22 +546,24 @@ class PersistentDB {
     return newHook;
   }
 
-  updateWorkspaceWebhook(webhookId, data) {
+  updateWorkspaceWebhook(workspaceId, webhookId, data) {
     if (!this.db.webhooks) this.db.webhooks = [];
-    const index = this.db.webhooks.findIndex(w => w.id === webhookId);
+    const index = this.db.webhooks.findIndex(w => w.id === webhookId && w.workspaceId === workspaceId);
     if (index === -1) return null;
+    const allowed = ['name', 'url', 'events', 'active'];
+    const updates = Object.fromEntries(allowed.filter((key) => Object.hasOwn(data, key)).map((key) => [key, data[key]]));
     this.db.webhooks[index] = {
       ...this.db.webhooks[index],
-      ...data,
+      ...updates,
       updatedAt: new Date().toISOString()
     };
     this.save();
     return this.db.webhooks[index];
   }
 
-  deleteWorkspaceWebhook(webhookId) {
+  deleteWorkspaceWebhook(workspaceId, webhookId) {
     if (!this.db.webhooks) this.db.webhooks = [];
-    this.db.webhooks = this.db.webhooks.filter(w => w.id !== webhookId);
+    this.db.webhooks = this.db.webhooks.filter(w => !(w.id === webhookId && w.workspaceId === workspaceId));
     this.save();
     return true;
   }

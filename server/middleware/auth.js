@@ -1,7 +1,18 @@
+import crypto from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import { db } from '../db.js';
 
-export const JWT_SECRET = process.env.JWT_SECRET || 'kissurl_secure_jwt_secret_production_2026';
+const resolveJwtSecret = () => {
+  if (process.env.JWT_SECRET) return process.env.JWT_SECRET;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('JWT_SECRET must be set when NODE_ENV=production');
+  }
+  // Dev fallback: random per process. Tokens are invalidated on restart.
+  console.warn('[auth] JWT_SECRET not set; using a random per-process secret (dev only).');
+  return crypto.randomBytes(48).toString('hex');
+};
+
+export const JWT_SECRET = resolveJwtSecret();
 
 export const requireAuth = (req, res, next) => {
   const authHeader = req.headers.authorization;

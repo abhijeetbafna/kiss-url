@@ -18,14 +18,23 @@
 ## 🚀 Running Locally
 
 ```bash
-# Navigate to the project directory
-cd link-pulse
-
-# Start development server
+# From the repository root
+npm install
 npm run dev
 ```
 
-Visit `http://localhost:5188` in your browser.
+Visit `http://localhost:5188` in your browser. The API runs on `http://localhost:5189`.
+
+Copy `.env.example` to `.env` and set `JWT_SECRET` before production use. Demo login is disabled in production by default.
+
+## Verification
+
+```bash
+npm test
+npm run lint
+npm run build
+npm audit --omit=dev
+```
 
 ---
 
