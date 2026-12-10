@@ -336,7 +336,6 @@ export default function Navbar({
               display: 'inline-flex', 
               alignItems: 'center', 
               gap: '0.35rem',
-              borderRadius: 'var(--radius-md)'
             }}
             title={user ? `Signed in as ${user.email}` : 'Sign In or Switch Account'}
           >
@@ -378,7 +377,6 @@ export default function Navbar({
               display: 'inline-flex', 
               alignItems: 'center', 
               gap: '0.3rem',
-              borderRadius: 'var(--radius-md)',
               fontWeight: '600'
             }}
           >

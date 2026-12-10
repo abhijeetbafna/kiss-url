@@ -119,12 +119,13 @@ export default function LandingHero({ onLinkCreated, onOpenQR, onOpenSimulator, 
   return (
     <section 
       id="hero-section"
+      className="mintlify-hero"
       style={{ 
-        maxWidth: '780px', 
         margin: '0 auto 3.5rem', 
         textAlign: 'center' 
       }}
     >
+      <div className="mintlify-hero-kicker">LINK MANAGEMENT, MADE SIMPLE</div>
       {/* Editorial Headline */}
       <h1 style={{ 
         fontSize: 'clamp(2.2rem, 4.5vw, 3.2rem)', 
@@ -134,7 +135,7 @@ export default function LandingHero({ onLinkCreated, onOpenQR, onOpenSimulator, 
         color: 'var(--text-primary)', 
         marginBottom: '0.75rem' 
       }}>
-        Shorten and route your links.
+        Shorten and <span className="mintlify-accent-text">route</span> your links.
       </h1>
 
       {/* Subtitle */}
@@ -385,10 +386,10 @@ export default function LandingHero({ onLinkCreated, onOpenQR, onOpenSimulator, 
 
       {/* Trust guarantees in simple text */}
       <div style={{ display: 'flex', justifyContent: 'center', gap: '1.5rem', fontSize: '0.8rem', color: 'var(--text-muted)', flexWrap: 'wrap' }}>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: '#10b981' }} /> Instant redirection</span>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: '#10b981' }} /> Custom social previews</span>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: '#10b981' }} /> Smart device routing</span>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: '#10b981' }} /> 100% Free</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--brand-green-deep)' }} /> Instant redirection</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--brand-green-deep)' }} /> Custom social previews</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--brand-green-deep)' }} /> Smart device routing</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--brand-green-deep)' }} /> 100% Free</span>
       </div>
     </section>
   );

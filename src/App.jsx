@@ -180,7 +180,7 @@ export default function App() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: 'var(--bg-page)', color: 'var(--text-primary)' }}>
+    <div className="app-shell" style={{ minHeight: '100vh', backgroundColor: 'var(--bg-page)', color: 'var(--text-primary)' }}>
       {/* 1. Global Navigation Bar */}
       <Navbar
         theme={theme}
@@ -209,7 +209,7 @@ export default function App() {
       />
 
       {/* Main Content Area */}
-      <div style={{ maxWidth: '1020px', margin: '0 auto', padding: '0 1.25rem' }}>
+      <div className="app-content" style={{ maxWidth: '1120px', margin: '0 auto', padding: '0 1.25rem' }}>
         {/* 2. Primary Hero Shortener */}
         <LandingHero
           onLinkCreated={handleLinkCreated}

@@ -1,73 +1,49 @@
-# KissURL Design System (DESIGN.md)
+# KissURL Design System
 
-> Fully implemented design tokens, component architecture, and interaction states for the public KissURL application.
+KissURL uses a Mintlify-inspired visual language adapted for a link-management product: an atmospheric sky-to-cream hero, clean documentation-like surfaces, black pill CTAs, and restrained mint accents. The landing hero is expressive; link management and modal workflows remain compact and functional.
 
----
+## Foundations
 
-## 1. Core Visual Principles & 60 / 30 / 10 Implementation
+Tokens are defined in `src/index.css`.
 
-The actual code in `src/index.css` implements the **60 / 30 / 10** token hierarchy:
+### Color
 
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│ 60% — NEUTRAL BASE (Light Mode Default)                                │
-│   • Canvas Background: var(--bg-canvas) (#f8fafc / #090d16)            │
-│   • Primary Card Surface: var(--bg-surface) (#ffffff / #0f172a)        │
-│   • Subdued Docks: var(--bg-surface-subtle) (#f8fafc / #0b1120)        │
-├────────────────────────────────────────────────────────────────────────┤
-│ 30% — STRUCTURAL HIERARCHY & TYPOGRAPHY                                │
-│   • Headings & Primary Text: var(--text-primary) (#0f172a, >12:1)      │
-│   • Body Text: var(--text-secondary) (#334155, >7:1)                   │
-│   • Metadata & Labels: var(--text-muted) (#64748b, >4.5:1)             │
-│   • Structural Borders: var(--border-subtle) (#e2e8f0)                 │
-├────────────────────────────────────────────────────────────────────────┤
-│ 10% — HIGH-IMPACT ACCENT                                               │
-│   • Primary CTA & Shorten Action: var(--accent-primary) (#2563eb)      │
-│   • Tactile Hover: var(--accent-hover) (#1d4ed8)                       │
-│   • Accent Wash: var(--accent-subtle) (#eff6ff)                        │
-│   • Semantic Statuses: Success (#047857), Error (#be123c)              │
-└────────────────────────────────────────────────────────────────────────┘
-```
+- Canvas and cards: `--bg-page`, `--bg-surface`
+- Muted surfaces and separators: `--bg-subtle`, `--bg-muted`, `--border-subtle`
+- Primary text: `--text-primary`; supporting text: `--text-secondary`, `--text-muted`
+- Primary action: black (`--primary-bg`) with white text in light mode
+- Brand accent: `--brand-green` (`#00d4a4`), deep accent `--brand-green-deep` (`#00b48a`), soft accent `--brand-green-soft` (`#7cebcb`)
+- Marketing hero: `--color-hero-sky-from` to `--color-hero-sky-to`
+- Semantic success, warning, and error states use their corresponding `--success-*`, `--warning-*`, and `--error-*` tokens.
 
----
+Dark mode retains the existing product theme toggle with a custom dark palette and mint accent. The hero remains a light atmospheric band in both themes.
 
-## 2. Typography Scale (Typographer-Informed)
+### Typography
 
-| Token / Role | Size / Line Height | Weight | Usage |
-| :--- | :--- | :--- | :--- |
-| **Hero Title** | `clamp(2rem, 4vw, 2.75rem)` / `1.15` | `800` | Primary landing headline |
-| **Section Title** | `1.15rem` / `1.3` | `800` | "Your Recent Links", modal titles |
-| **Body Large** | `clamp(0.95rem, 1.8vw, 1.05rem)` / `1.55` | `400 / 500` | Hero subtitle |
-| **Body** | `0.95rem` / `1.5` | `400 / 500` | Input fields, descriptions |
-| **Caption / Label** | `0.725rem` / `1.4` | `700` | Form labels (uppercase) |
-| **Tabular Monospace** | `0.875rem` / `1.4` | `600 / 700` | Short URLs, click counts, IP data |
+- Inter is used for interface and editorial text.
+- Geist Mono is used for URLs and code-like values.
+- The hero uses `--type-hero` (responsive, up to 72px); section headings use the `--type-heading-*` scale.
+- Application copy uses a 14px root size and 1.5 line-height for dense but readable management screens.
 
----
+### Shape and spacing
 
-## 3. Spacing Scale
-All spacing in the application uses strict, relative tokens:
-- `--space-1`: `0.25rem` (4px)
-- `--space-2`: `0.5rem` (8px)
-- `--space-3`: `0.75rem` (12px)
-- `--space-4`: `1rem` (16px)
-- `--space-6`: `1.5rem` (24px)
-- `--space-8`: `2rem` (32px)
+- Buttons and badges use `--radius-full`.
+- Inputs use `--radius-md`; standard cards use `--radius-lg`.
+- Larger surfaces may use `--radius-xl` or `--radius-xxl`.
+- Spacing tokens `--space-xxs` through `--space-hero` follow the 4px / 8px rhythm described in the Mintlify reference.
 
----
+## Component guidance
 
-## 4. Component Language & States
+- **Primary actions:** black pill buttons; mint is reserved for selected states, focus, and positive confirmations.
+- **Secondary actions:** outlined or ghost pills, with visible hover and focus states.
+- **Inputs:** neutral surfaces and hairline borders; focus uses the deep mint token.
+- **Cards:** white or muted surfaces, 12px corners, subtle borders and restrained elevation.
+- **Landing hero:** soft sky-to-cream gradient, centered headline, high-contrast shortener card, concise trust indicators.
+- **Responsive navigation:** retain brand and primary action on narrow screens; hide secondary navigation controls rather than allowing horizontal overflow.
 
-1. **Shortener Hero (`ShortenerHero.jsx`)**:
-   - **Empty**: Focused, clean input with prompt.
-   - **Typing / Validating**: Auto-protocol prepend (`https://`), polite error messaging.
-   - **Loading**: Non-blocking indicator, disabled button.
-   - **Major Result State**: High-contrast result card with 1-click Copy, Open, QR generator, and Customize shortcut.
-2. **Recent Links (`RecentLinks.jsx`)**:
-   - Subordinated link history showing user's session links with quick copy, QR peek, and CSV export.
-3. **Trust Features (`TrustFeatures.jsx`)**:
-   - 3 authentic value pillars (Sub-15ms edge latency, Zero tracking cookies, Vector QR codes).
-4. **Inclusive Accessibility**:
-   - High contrast text ($>7:1$).
-   - Universal `:focus-visible` outline.
-   - Dynamic zoom resilience from 80% to 200%.
-   - Touch targets $\ge 44\text{px}$.
+## Accessibility
+
+- All interactive controls retain visible `:focus-visible` outlines.
+- Reduced-motion preferences disable nonessential transitions and animations.
+- Color is not the sole indicator for status.
+- Validate keyboard behavior, contrast, screen-reader names, and 200% zoom as part of release QA.
