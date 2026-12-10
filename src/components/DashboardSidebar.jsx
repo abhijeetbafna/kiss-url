@@ -57,7 +57,7 @@ export default function DashboardSidebar({
       <aside className={`dashboard-sidebar${isOpen ? ' is-open' : ''}`} aria-label="Main navigation">
         <div className="sidebar-brand-row">
           <a href="/" className="sidebar-brand">
-            <img src="/caturl-mark.svg?v=4" width="36" height="36" alt="" />
+            <img src="/caturl-mark.svg?v=5" width="36" height="36" alt="" />
             <span>CatURL</span>
           </a>
           <button type="button" className="sidebar-close" onClick={onClose} aria-label="Close navigation">

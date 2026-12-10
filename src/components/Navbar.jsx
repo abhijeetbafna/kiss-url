@@ -90,7 +90,7 @@ export default function Navbar({
               scrollToSection('hero-section');
             }}
           >
-            <img src="/caturl-mark.svg?v=4" width="30" height="30" alt="" />
+            <img src="/caturl-mark.svg?v=5" width="30" height="30" alt="" />
             <span style={{ 
               fontSize: '1rem', 
               fontWeight: '800', 

@@ -129,7 +129,7 @@ export default function App() {
   }
 
   if (!isWorkspaceRoute) {
-    return <LandingPage links={links} onLinkCreated={handleLinkCreated} />;
+    return <LandingPage onLinkCreated={handleLinkCreated} />;
   }
 
   return (
