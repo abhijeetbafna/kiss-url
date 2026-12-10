@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import LandingHero from './components/LandingHero';
+import LandingPage from './components/LandingPage';
 import LinkList from './components/LinkList';
 import Footer from './components/Footer';
 import DashboardSidebar from './components/DashboardSidebar';
@@ -57,6 +58,7 @@ export default function App() {
   // Check if current URL path is a bio page route (e.g. /bio/:handle or ?bio=:handle)
   const pathname = window.location.pathname;
   const searchParams = new URLSearchParams(window.location.search);
+  const isWorkspaceRoute = pathname === '/' && searchParams.get('view') === 'workspace';
   const queryBio = searchParams.get('bio');
   const querySlug = searchParams.get('r');
 
@@ -74,7 +76,7 @@ export default function App() {
       redirectSlug = querySlug;
     } else if (pathname.startsWith('/r/')) {
       redirectSlug = pathname.replace(/^\/r\//, '').split('/')[0];
-    } else if (pathname.length > 1 && !pathname.includes('.') && pathname !== '/' && !pathname.startsWith('/bio')) {
+    } else if (!isWorkspaceRoute && pathname.length > 1 && !pathname.includes('.') && pathname !== '/' && !pathname.startsWith('/bio')) {
       // Check if path matches a known slug or is a direct shortcode
       redirectSlug = pathname.substring(1).split('/')[0];
     }
@@ -125,6 +127,10 @@ export default function App() {
   // If visiting a short redirect URL, render the RedirectHandler
   if (redirectSlug) {
     return <RedirectHandler slug={redirectSlug} />;
+  }
+
+  if (!isWorkspaceRoute) {
+    return <LandingPage links={links} onLinkCreated={handleLinkCreated} />;
   }
 
   return (

@@ -11,6 +11,8 @@ npm run dev
 
 Open the Vite URL shown in the terminal. The browser-local app does not require the API server.
 
+The public landing page is `/`. Choose **Open workspace** to use the dashboard at `/?view=workspace`.
+
 ## Dashboard overview
 
 The overview summarizes links and click counts stored in the active browser workspace. Its chart groups recorded clicks by day for the last seven days, and the top-links panel ranks links by their locally stored click totals. The local URL safety review uses heuristics only; it does not check whether a destination is online or safe.

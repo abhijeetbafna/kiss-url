@@ -56,11 +56,7 @@ export default function DashboardSidebar({
       {isOpen && <button className="sidebar-scrim" onClick={onClose} aria-label="Close navigation" />}
       <aside className={`dashboard-sidebar${isOpen ? ' is-open' : ''}`} aria-label="Main navigation">
         <div className="sidebar-brand-row">
-          <a href="/" className="sidebar-brand" onClick={(event) => {
-            event.preventDefault();
-            onClose();
-            scrollTo('dashboard-overview');
-          }}>
+          <a href="/" className="sidebar-brand">
             <img src="/caturl-mark.svg" width="36" height="36" alt="" />
             <span>CatURL</span>
           </a>
