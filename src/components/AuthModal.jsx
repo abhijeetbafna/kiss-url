@@ -63,7 +63,9 @@ export default function AuthModal({ isOpen, onClose, user, onAuthSuccess }) {
               <User size={18} /> {user ? 'Account Profile' : (mode === 'login' ? 'Sign In to CatURL' : 'Create an Account')}
             </h2>
             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              {user ? 'Manage your account and workspaces.' : '              Sign in to save your links and workspaces to your account.'}
+              {user
+                ? 'Manage your account and workspaces.'
+                : 'Accounts use the CatURL API and its server-side JSON file. Guest links stay in this browser.'}
             </p>
           </div>
           <button onClick={onClose} className="btn-icon" aria-label="Close modal">

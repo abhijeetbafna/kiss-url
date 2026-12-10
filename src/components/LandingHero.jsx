@@ -6,11 +6,8 @@ import {
 import confetti from 'canvas-confetti';
 import { buildShortUrl } from '../services/storageService';
 
-const SAMPLE_SLUGS = ['launch', 'promo', 'drop', 'access', 'newsletter', 'vip'];
-
 export default function LandingHero({ isAuthenticated, onLinkCreated, onOpenQR, onOpenSimulator, onOpenStudioModal }) {
   const [urlInput, setUrlInput] = useState('');
-  const [domain, setDomain] = useState(() => window.location.host);
   const [customSlug, setCustomSlug] = useState('');
   const [showOptions, setShowOptions] = useState(false);
   
@@ -26,12 +23,6 @@ export default function LandingHero({ isAuthenticated, onLinkCreated, onOpenQR, 
   const [errorMessage, setErrorMessage] = useState('');
   const [lastCreatedLink, setLastCreatedLink] = useState(null);
   const [copied, setCopied] = useState(false);
-
-  const generateRandomSlug = () => {
-    const word = SAMPLE_SLUGS[Math.floor(Math.random() * SAMPLE_SLUGS.length)];
-    const num = Math.floor(100 + Math.random() * 900);
-    setCustomSlug(`${word}-${num}`);
-  };
 
   const handleShortenSubmit = async (e) => {
     e.preventDefault();
@@ -66,7 +57,7 @@ export default function LandingHero({ isAuthenticated, onLinkCreated, onOpenQR, 
       const newLink = {
         targetUrl: validUrl,
         slug: finalSlug,
-        domain: domain,
+        domain: window.location.host,
         title: validUrl.replace(/^https?:\/\//, '').split('/')[0] || 'Short Link',
         tags: ['QuickShorten'],
         socialOg: {
@@ -125,7 +116,7 @@ export default function LandingHero({ isAuthenticated, onLinkCreated, onOpenQR, 
       className="mintlify-hero"
       style={{ 
         margin: '0 auto 3.5rem', 
-        textAlign: 'center' 
+        textAlign: 'left'
       }}
     >
       <div className="mintlify-hero-kicker">LINK MANAGEMENT, MADE SIMPLE</div>
@@ -150,7 +141,7 @@ export default function LandingHero({ isAuthenticated, onLinkCreated, onOpenQR, 
         maxWidth: '560px',
         marginInline: 'auto'
       }}>
-        Fast, clean URL shortener with custom social previews, QR codes, and device routing.
+        Shorten a URL and copy the result. Try it in this browser, or sign in to use a shared workspace.
       </p>
 
       {/* Monolithic Shortener Widget */}
@@ -203,45 +194,19 @@ export default function LandingHero({ isAuthenticated, onLinkCreated, onOpenQR, 
               </div>
             )}
 
-            {/* Inline Custom Alias & Domain Options */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.4fr)', gap: '0.65rem', marginTop: '0.85rem' }}>
-              <div>
-                <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: '500', color: 'var(--text-muted)', marginBottom: '0.25rem' }}>
-                  Domain
-                </label>
-                <select
-                  value={domain}
-                  onChange={(e) => setDomain(e.target.value)}
-                  className="input"
-                  style={{ padding: '0.45rem 0.65rem', fontSize: '0.85rem', cursor: 'pointer' }}
-                >
-                  <option value={domain}>{domain}</option>
-                </select>
-              </div>
-
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.25rem' }}>
-                  <label style={{ fontSize: '0.75rem', fontWeight: '500', color: 'var(--text-muted)' }}>
-                    Custom Alias (Optional)
-                  </label>
-                  <button
-                    type="button"
-                    onClick={generateRandomSlug}
-                    className="btn-ghost"
-                    style={{ padding: '0 4px', fontSize: '0.75rem', color: 'var(--text-muted)', cursor: 'pointer' }}
-                  >
-                    Random
-                  </button>
-                </div>
-                <input
-                  type="text"
-                  placeholder="e.g. summer-launch"
-                  value={customSlug}
-                  onChange={(e) => setCustomSlug(e.target.value)}
-                  className="input input-mono"
-                  style={{ padding: '0.45rem 0.65rem', fontSize: '0.85rem' }}
-                />
-              </div>
+            <div style={{ marginTop: '0.85rem' }}>
+              <label htmlFor="quick-link-alias" style={{ display: 'block', fontSize: '0.75rem', fontWeight: '500', color: 'var(--text-muted)', marginBottom: '0.25rem' }}>
+                Custom alias <span style={{ fontWeight: '400' }}>(optional)</span>
+              </label>
+              <input
+                id="quick-link-alias"
+                type="text"
+                placeholder="e.g. summer-launch"
+                value={customSlug}
+                onChange={(e) => setCustomSlug(e.target.value)}
+                className="input input-mono"
+                style={{ padding: '0.45rem 0.65rem', fontSize: '0.85rem', maxWidth: '420px' }}
+              />
             </div>
 
             {/* Advanced Options Toggle */}
@@ -384,11 +349,10 @@ export default function LandingHero({ isAuthenticated, onLinkCreated, onOpenQR, 
         )}
       </div>
 
-      {/* Trust guarantees in simple text */}
-      <div style={{ display: 'flex', justifyContent: 'center', gap: '1.5rem', fontSize: '0.8rem', color: 'var(--text-muted)', flexWrap: 'wrap' }}>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--brand-green-deep)' }} /> Instant redirection</span>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--brand-green-deep)' }} /> Custom social previews</span>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--brand-green-deep)' }} /> Smart device routing</span>
+      <div style={{ display: 'flex', justifyContent: 'flex-start', gap: '1.5rem', fontSize: '0.8rem', color: 'var(--text-muted)', flexWrap: 'wrap' }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--brand-green-deep)' }} /> No sign-up to try</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--brand-green-deep)' }} /> Custom aliases</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--brand-green-deep)' }} /> QR codes</span>
       </div>
     </section>
   );

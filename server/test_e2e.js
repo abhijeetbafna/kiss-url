@@ -94,6 +94,10 @@ const runTests = async () => {
     const analytics = db.getAnalyticsForLink(link.id);
     assert(analytics && analytics.totalClicks >= 1, 'Analytics aggregation returns recorded click details');
 
+    db.recordClick({ linkId: link.id, workspaceId: ws1.id });
+    const analyticsWithoutGeo = db.getAnalyticsForLink(link.id);
+    assert(!Object.hasOwn(analyticsWithoutGeo.countries, 'US'), 'Unknown location is not recorded as a United States click');
+
     // 6. Bio Page Studio Operations
     console.log('\n🎨 Step 6: Bio Page Profile & Leads');
     const handle = `tester_${Date.now()}`;

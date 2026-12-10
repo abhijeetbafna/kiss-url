@@ -18,7 +18,6 @@ import {
   CheckCircle2,
   Play,
   Laptop,
-  Dice5,
   Lock,
   Layers,
   Calendar,
@@ -28,8 +27,6 @@ import SocialCardPreview from './SocialCardPreview';
 import confetti from 'canvas-confetti';
 import { auditUrlSafety } from '../services/storageService';
 import { apiCheckLinkHealth } from '../services/api';
-
-const SAMPLE_SLUGS = ['launch', 'special', 'early-access', 'promo', 'newsletter', 'event', 'vip', 'deal'];
 
 const COUNTRY_OPTIONS = [
   { code: 'US', name: 'United States (US)' },
@@ -93,7 +90,7 @@ export default function LinkCreatorModal({ isOpen, onClose, onLinkCreated, initi
   // Form states
   const [targetUrl, setTargetUrl] = useState(initialData?.targetUrl || '');
   const [slug, setSlug] = useState(initialData?.slug || '');
-  const [domain, setDomain] = useState(initialData?.domain || window.location.host);
+  const domain = initialData?.domain || window.location.host;
   const [title, setTitle] = useState(initialData?.title || '');
   const [tags, setTags] = useState(initialData?.tags ? initialData.tags.join(', ') : '');
 
@@ -179,12 +176,6 @@ export default function LinkCreatorModal({ isOpen, onClose, onLinkCreated, initi
 
   if (!isOpen) return null;
 
-  const generateRandomSlug = () => {
-    const randomWord = SAMPLE_SLUGS[Math.floor(Math.random() * SAMPLE_SLUGS.length)];
-    const randomNum = Math.floor(100 + Math.random() * 900);
-    setSlug(`${randomWord}-${randomNum}`);
-  };
-
   const handleSmartAutoSuggest = () => {
     if (!targetUrl) return;
     try {
@@ -205,7 +196,7 @@ export default function LinkCreatorModal({ isOpen, onClose, onLinkCreated, initi
         setTags(`${brand}, promo, web`);
       }
     } catch {
-      generateRandomSlug();
+      setSlug('');
     }
   };
 
@@ -490,48 +481,23 @@ export default function LinkCreatorModal({ isOpen, onClose, onLinkCreated, initi
                 )}
               </div>
 
-              {/* Domain & Slug */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '0.75rem' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '600', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
-                    Domain
-                  </label>
-                  <select
-                    value={domain}
-                    onChange={(e) => setDomain(e.target.value)}
-                    className="select"
-                    style={{ width: '100%' }}
-                  >
-                    <option value={domain}>{domain}</option>
-                  </select>
-                </div>
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-                    <label style={{ fontSize: '0.8rem', fontWeight: '600', color: 'var(--text-primary)' }}>
-                      Custom Slug
-                    </label>
-                    <button
-                      type="button"
-                      onClick={generateRandomSlug}
-                      className="btn-ghost"
-                      style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.2rem', padding: '0 4px' }}
-                    >
-                      <Dice5 size={12} /> Randomize
-                    </button>
-                  </div>
-                  <div style={{ position: 'relative' }}>
-                    <span style={{ position: 'absolute', left: '0.65rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', fontSize: '0.85rem' }}>
-                      /
-                    </span>
-                    <input
-                      type="text"
-                      value={slug}
-                      onChange={(e) => setSlug(e.target.value)}
-                      placeholder="launch-deal"
-                      className="input input-mono"
-                      style={{ width: '100%', paddingLeft: '1.4rem' }}
-                    />
-                  </div>
+              <div>
+                <label htmlFor="custom-link-slug" style={{ display: 'block', fontSize: '0.8rem', fontWeight: '600', color: 'var(--text-primary)', marginBottom: '0.35rem' }}>
+                  Custom slug <span style={{ fontWeight: '400', color: 'var(--text-muted)' }}>(optional)</span>
+                </label>
+                <div style={{ position: 'relative' }}>
+                  <span style={{ position: 'absolute', left: '0.65rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', fontSize: '0.85rem' }}>
+                    /
+                  </span>
+                  <input
+                    id="custom-link-slug"
+                    type="text"
+                    value={slug}
+                    onChange={(e) => setSlug(e.target.value)}
+                    placeholder="launch-deal"
+                    className="input input-mono"
+                    style={{ width: '100%', paddingLeft: '1.4rem' }}
+                  />
                 </div>
               </div>
 
@@ -1183,7 +1149,7 @@ export default function LinkCreatorModal({ isOpen, onClose, onLinkCreated, initi
               </select>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                <Dice5 size={12} /> Random Roll Ready
+                Routing test conditions
               </div>
             </div>
 

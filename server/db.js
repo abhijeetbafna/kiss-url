@@ -267,7 +267,7 @@ class PersistentDB {
 
   // ==================== CLICKS & ANALYTICS ====================
 
-  recordClick({ linkId, workspaceId, referrer = 'direct', device = 'Desktop', country = 'US', userAgent = '' }) {
+  recordClick({ linkId, workspaceId, referrer = 'direct', device = 'Desktop', country = null, userAgent = '' }) {
     const link = this.getLinkById(linkId);
     if (link) {
       link.clicks = (link.clicks || 0) + 1;
@@ -279,7 +279,7 @@ class PersistentDB {
       workspaceId: workspaceId || (link ? link.workspaceId : 'unknown'),
       referrer: referrer || 'direct',
       device: device || 'Desktop',
-      country: country || 'US',
+      country: country || null,
       userAgent,
       timestamp: new Date().toISOString()
     };
@@ -302,7 +302,7 @@ class PersistentDB {
     clicks.forEach(c => {
       referrers[c.referrer] = (referrers[c.referrer] || 0) + 1;
       devices[c.device] = (devices[c.device] || 0) + 1;
-      countries[c.country] = (countries[c.country] || 0) + 1;
+      if (c.country) countries[c.country] = (countries[c.country] || 0) + 1;
       const day = c.timestamp.split('T')[0];
       historyMap[day] = (historyMap[day] || 0) + 1;
     });
@@ -335,7 +335,7 @@ class PersistentDB {
     clicks.forEach(c => {
       referrers[c.referrer] = (referrers[c.referrer] || 0) + 1;
       devices[c.device] = (devices[c.device] || 0) + 1;
-      countries[c.country] = (countries[c.country] || 0) + 1;
+      if (c.country) countries[c.country] = (countries[c.country] || 0) + 1;
       const day = c.timestamp.split('T')[0];
       historyMap[day] = (historyMap[day] || 0) + 1;
     });

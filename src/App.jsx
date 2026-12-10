@@ -262,6 +262,12 @@ export default function App() {
       <Footer
         isAuthenticated={Boolean(user)}
         onOpenUserManual={() => setIsUserManualOpen(true)}
+        onOpenCreateModal={() => setIsCreateModalOpen(true)}
+        onOpenBulkModal={() => setIsBulkModalOpen(true)}
+        onOpenWorkspaceAnalytics={() => setIsWorkspaceAnalyticsOpen(true)}
+        onOpenBioStudio={() => setIsBioStudioOpen(true)}
+        onOpenDomainModal={() => setIsDomainModalOpen(true)}
+        onOpenWebhookModal={() => setIsWebhookModalOpen(true)}
       />
 
       {/* 8. Specialized Modals */}

@@ -67,7 +67,7 @@ export default function Navbar({
         zIndex: 50, 
         backgroundColor: 'var(--bg-page)',
         borderBottom: '1px solid var(--border-subtle)',
-        marginBottom: '2rem',
+        marginBottom: 0,
         backdropFilter: 'blur(16px)',
         transition: 'background-color var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out)'
       }}

@@ -505,7 +505,7 @@ app.get('/api/public/resolve/:slug', (req, res) => {
   else if (/Macintosh|Mac OS X/i.test(userAgent)) device = 'macOS';
   else if (/Windows/i.test(userAgent)) device = 'Windows';
 
-  const country = req.headers['cf-ipcountry'] || req.headers['x-country-code'] || 'US';
+  const country = req.headers['cf-ipcountry'] || req.headers['x-country-code'] || null;
 
   // Smart dynamic destination resolution
   const { targetUrl: resolvedTargetUrl, ruleApplied } = db.resolveDynamicDestination(link, { device, country });

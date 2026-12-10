@@ -15,7 +15,7 @@ import confetti from 'canvas-confetti';
 export default function BulkShortenerModal({ isOpen, onClose, onLinksCreated }) {
   const [activeTab, setActiveTab] = useState('paste'); // paste | csv
   const [urlsText, setUrlsText] = useState('');
-  const [domain, setDomain] = useState(() => window.location.host);
+  const domain = window.location.host;
   const [tags, setTags] = useState('Campaign, Bulk');
   const [createdResults, setCreatedResults] = useState([]);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -163,33 +163,16 @@ export default function BulkShortenerModal({ isOpen, onClose, onLinksCreated }) 
                     />
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.5fr', gap: '0.75rem', marginBottom: '1.25rem' }}>
-                    <div>
-                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '500', color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>
-                        Domain
-                      </label>
-                      <select
-                        value={domain}
-                        onChange={(e) => setDomain(e.target.value)}
-                        className="input"
-                      >
-                        <option value={domain}>{domain}</option>
-                        <option value="go.bio">go.bio</option>
-                        <option value="click.to">click.to</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '500', color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>
-                        Batch Tags (Comma-separated)
-                      </label>
-                      <input
-                        type="text"
-                        value={tags}
-                        onChange={(e) => setTags(e.target.value)}
-                        className="input"
-                      />
-                    </div>
+                  <div style={{ marginBottom: '1.25rem' }}>
+                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: '500', color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>
+                      Batch Tags (Comma-separated)
+                    </label>
+                    <input
+                      type="text"
+                      value={tags}
+                      onChange={(e) => setTags(e.target.value)}
+                      className="input"
+                    />
                   </div>
 
                   <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
