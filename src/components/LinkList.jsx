@@ -174,7 +174,7 @@ export default function LinkList({ links, onDelete, onOpenQR, onOpenAnalytics, o
                     )}
                   </div>
 
-                  {/* URLs & Health Sentinel */}
+                  {/* Destination URL */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap', fontSize: '0.825rem' }}>
                     <code style={{ 
                       color: 'var(--text-primary)', 
