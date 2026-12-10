@@ -9,7 +9,6 @@ import {
   Globe, 
   Tag, 
   Target, 
-  Webhook, 
   ShieldCheck, 
   User, 
   QrCode, 
@@ -30,17 +29,17 @@ import {
 const MANUAL_SECTIONS = [
   {
     id: 'link-shortening',
-    title: '1. Link Shortening & Custom Slugs',
+    title: '1. Browser-Local Link Shortening',
     icon: Sparkles,
     badge: 'Core Feature',
-    summary: 'Turn long URLs into branded, memorable, high-converting short links.',
+    summary: 'Create short links stored in this browser. They do not work for other people or devices.',
     howItWorks: [
       'Enter any valid destination URL (e.g., https://yourbrand.com/special-product-launch).',
-      'Use the current CatURL host or a custom domain configured for your deployment.',
-      'Set a memorable alias (e.g., /launch-2026) or click the dice icon for an auto-generated high-CTR slug.',
+      'The short URL uses the current CatURL host and resolves only where its local link data is available.',
+      'Set a memorable alias (e.g., /launch-2026) or leave it blank to generate one automatically.',
       'Add organizational tags (e.g., promo, q3, campaign) for instant dashboard filtering.'
     ],
-    proTip: 'Use our Smart Slug & Tag Generator by clicking "Smart Auto-Suggest" to automatically analyze your destination page and generate relevant slugs and tags!',
+    proTip: 'Export your links regularly if you want to keep a backup outside this browser.',
     example: {
       title: 'Working Example: Product Launch',
       inputUrl: 'https://acme-analytics.io/enterprise/product-suite-v2?ref=press_release',
@@ -117,32 +116,8 @@ const MANUAL_SECTIONS = [
     }
   },
   {
-    id: 'webhooks',
-    title: '5. Webhook Automations (Slack, Discord & Zapier)',
-    icon: Webhook,
-    badge: 'Real-Time Data',
-    summary: 'Deliver instant JSON payloads to your team channels or APIs when links get clicked.',
-    howItWorks: [
-      'Open Tools > Webhooks & Automations from the navigation bar.',
-      'Pick a preset (Slack Incoming Webhook, Discord Webhook, Zapier, or Custom POST URL).',
-      'Choose trigger events: Every Click (Live), Click Milestones (100th, 1,000th clicks), or 404 Health Alerts.',
-      'Webhook payloads are sent as JSON. Configure a signing secret with your receiver; delivery signatures are not currently implemented.'
-    ],
-    proTip: 'Click "Test Ping" next to any webhook to dispatch a real test payload and inspect the HTTP response code and JSON body right in the app.',
-    example: {
-      title: 'Sample Webhook Payload JSON',
-      payload: {
-        event: 'click.created',
-        workspaceId: 'ws_marketing',
-        link: { slug: 'summer-sale', targetUrl: 'https://store.brand.com' },
-        click: { device: 'iOS', country: 'US', referrer: 'twitter.com' }
-      },
-      actionLabel: 'Inspect JSON Payload'
-    }
-  },
-  {
     id: 'safety-auditor',
-    title: '6. Basic Link Checks',
+    title: '5. Basic Link Checks',
     icon: ShieldCheck,
     badge: 'Security & Trust',
     summary: 'Check URL structure and HTTPS usage. This is not a reputation, malware, or phishing scan.',
@@ -161,17 +136,17 @@ const MANUAL_SECTIONS = [
   },
   {
     id: 'bio-page-studio',
-    title: '7. Bio Link Tree Studio & Lead Capture',
+    title: '6. Bio Link Pages',
     icon: User,
     badge: 'Creator Suite',
-    summary: 'Build customized link-in-bio landing pages with blocks, avatars, social icons, and newsletter capture.',
+    summary: 'Build bio pages saved in this browser. Other devices will not have access to them.',
     howItWorks: [
       'Click Tools > Bio Link Tree Studio to launch the visual studio.',
-      'Choose a unique handle for your CatURL-hosted bio page.',
+      'Choose a handle for the page route on this CatURL site.',
       'Add multi-format blocks: clickable buttons, text highlights, social media icons, and email subscription forms.',
       'Choose between sleek Dark, Minimalist, Glassmorphism, and Cyber Neon themes.'
     ],
-    proTip: 'Leads captured via your Bio newsletter forms are stored securely in your workspace and can be exported as CSV at any time.',
+    proTip: 'Bio pages and captured leads are stored locally in this browser.',
     example: {
       title: 'Working Example: Bio Page Structure',
       handle: 'alex-rivera',
@@ -181,7 +156,7 @@ const MANUAL_SECTIONS = [
   },
   {
     id: 'qr-studio',
-    title: '8. Dynamic QR Code Studio & Export',
+    title: '7. QR Code Studio & Export',
     icon: QrCode,
     badge: 'Print & Mobile',
     summary: 'Generate high-resolution QR codes with customizable dot styles, custom colors, and SVG/PNG downloads.',
@@ -191,7 +166,7 @@ const MANUAL_SECTIONS = [
       'Choose Error Correction level: L (7%), M (15%), Q (25%), or H (30% - ideal for logo embedding).',
       'Download as vector SVG (for billboard print) or PNG image (for digital flyers).'
     ],
-    proTip: 'Because your QR code points to a dynamic short link, you can change the final destination URL anytime without having to re-print your physical QR codes!',
+    proTip: 'QR codes point to browser-local short links and only resolve on this device. They are not suitable for sharing with other people in local-only mode.',
     example: {
       title: 'Working Example: High-Res Dynamic QR',
       specs: 'Level H (30% ECC) • Hex #6366f1 • 1024x1024px SVG',
@@ -200,7 +175,7 @@ const MANUAL_SECTIONS = [
   },
   {
     id: 'passcode-protection',
-    title: '9. Passcode Protection & Expiration Gates',
+    title: '8. Passcode Protection & Expiration Gates',
     icon: Shield,
     badge: 'Access Control',
     summary: 'Gate confidential links behind passwords, click limits, or timed expiration dates.',
@@ -219,16 +194,16 @@ const MANUAL_SECTIONS = [
   },
   {
     id: 'analytics-suite',
-    title: '10. Click Analytics',
+    title: '9. Local Click Analytics',
     icon: BarChart3,
-    badge: 'Deep Intelligence',
-    summary: 'Recorded click totals and available referrer/device data. Hourly activity and UTM attribution are not collected.',
+    badge: 'This Browser',
+    summary: 'Counts visits opened in this browser. Clicks from other people or devices are not collected.',
     howItWorks: [
-      'The timeline shows daily counts when click-history data is available.',
+      'The timeline shows daily counts for recorded local visits.',
       'Hourly activity and campaign attribution are not currently recorded.',
-      'Exports include the click and breakdown data available for the selected scope.'
+      'Analytics are stored alongside local links and are included in exports.'
     ],
-    proTip: 'Toggle between "Link View" and "All Workspace" in the Analytics modal to analyze a single campaign or your entire business link portfolio!',
+    proTip: 'Open analytics for a link or view totals across the links saved in this browser.',
     example: {
       title: 'Working Example: Executive Analytics',
       metrics: 'Sample layout only; figures are not live analytics.',
@@ -237,7 +212,7 @@ const MANUAL_SECTIONS = [
   }
 ];
 
-export default function UserManualModal({ isOpen, onClose, onOpenCreateModal, onOpenBioStudio, onOpenPixelModal, onOpenWebhookModal, onOpenWorkspaceAnalytics }) {
+export default function UserManualModal({ isOpen, onClose, onOpenCreateModal, onOpenBioStudio, onOpenPixelModal, onOpenWorkspaceAnalytics }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeSectionId, setActiveSectionId] = useState('link-shortening');
   const [copiedKey, setCopiedKey] = useState(null);
@@ -278,9 +253,6 @@ export default function UserManualModal({ isOpen, onClose, onOpenCreateModal, on
     } else if (section.id === 'retargeting-pixels' && onOpenPixelModal) {
       onClose();
       onOpenPixelModal();
-    } else if (section.id === 'webhooks' && onOpenWebhookModal) {
-      onClose();
-      onOpenWebhookModal();
     } else if (section.id === 'analytics-suite' && onOpenWorkspaceAnalytics) {
       onClose();
       onOpenWorkspaceAnalytics();
@@ -329,7 +301,7 @@ export default function UserManualModal({ isOpen, onClose, onOpenCreateModal, on
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search features (e.g., A/B Split, UTM tags, Webhooks, Pixels, QR, Passcode)..."
+              placeholder="Search features (e.g., routing, UTM tags, Pixels, QR, Passcode)..."
               className="input"
               style={{ width: '100%', paddingLeft: '2.2rem', fontSize: '0.825rem' }}
             />

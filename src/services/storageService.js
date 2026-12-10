@@ -1,37 +1,17 @@
-// Storage Service & Backend API Bridge for CatURL
-// Enforces Server-Authoritative Workspace Isolation & Local Sync Cache
-
-import { 
-  apiGetWorkspaces, 
-  apiCreateWorkspace, 
-  apiUpdateWorkspace as apiUpdateWs, 
-  apiDeleteWorkspace as apiDeleteWs,
-  apiGetWorkspaceLinks,
-  apiCreateWorkspaceLink,
-  apiUpdateWorkspaceLink,
-  apiDeleteWorkspaceLink,
-  apiGetWorkspaceAnalytics,
-  apiGetWorkspaceBio,
-  apiSaveWorkspaceBio,
-  apiGetWorkspaceDomains,
-  apiAddWorkspaceDomain,
-  apiDeleteWorkspaceDomain,
-  apiGetWorkspaceErrorBranding,
-  apiSaveWorkspaceErrorBranding,
-  apiResolvePublicLink,
-  getAuthToken,
-  setAuthToken,
-  getSavedActiveWorkspaceId,
-  setSavedActiveWorkspaceId
-} from './api';
+// Browser-local storage for links, analytics, and workspace configuration.
 
 const STORAGE_KEY = 'kissurl_links_v1';
 const WORKSPACE_STORAGE_KEY = 'kissurl_workspaces_v1';
 const ACTIVE_WORKSPACE_KEY = 'kissurl_active_workspace_id_v1';
+const SAVED_ACTIVE_WORKSPACE_KEY = 'kissurl_active_ws_v1';
+const AUTH_TOKEN_KEY = 'kissurl_auth_token_v1';
 const BIO_STORAGE_KEY = 'kissurl_bio_pages_v1';
 const DOMAIN_STORAGE_KEY = 'kissurl_custom_domains_v1';
 const ERROR_BRANDING_KEY = 'kissurl_error_branding_v1';
 const SAMPLE_LINK_ID = 'lp_sample_1';
+
+// Browser-local mode must not reuse an account session from an earlier version.
+if (typeof window !== 'undefined') localStorage.removeItem(AUTH_TOKEN_KEY);
 
 const readLocalLinks = () => {
   const raw = localStorage.getItem(STORAGE_KEY);
@@ -62,7 +42,7 @@ const INITIAL_SAMPLE_LINKS = [];
 // In-memory runtime cache for synchronous UI rendering
 let cachedWorkspaces = [];
 let cachedLinks = [];
-let cachedActiveWorkspaceId = getSavedActiveWorkspaceId() || 'ws_personal';
+let cachedActiveWorkspaceId = localStorage.getItem(SAVED_ACTIVE_WORKSPACE_KEY) || 'ws_personal';
 
 // Listeners for reactive updates
 const listeners = new Set();
@@ -78,57 +58,20 @@ const notifyListeners = () => {
 };
 
 // ==========================================
-// 1. INITIALIZATION & RE-SYNC FROM BACKEND
+// 1. LOCAL INITIALIZATION
 // ==========================================
 
-export const syncFromBackend = async () => {
-  try {
-    const token = getAuthToken();
-    if (!token) {
-      // Offline/demo fallback
-      const localWs = localStorage.getItem(WORKSPACE_STORAGE_KEY);
-      if (localWs) cachedWorkspaces = JSON.parse(localWs);
-      else cachedWorkspaces = INITIAL_WORKSPACES;
-      
-      cachedLinks = readLocalLinks();
-      
-      notifyListeners();
-      return { workspaces: cachedWorkspaces, links: cachedLinks };
-    }
-
-    // 1. Fetch Workspaces
-    const workspaces = await apiGetWorkspaces();
-    cachedWorkspaces = workspaces;
-    localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(workspaces));
-    if (workspaces.length > 0) {
-      let activeId = getSavedActiveWorkspaceId();
-      if (!activeId || !workspaces.some(w => w.id === activeId)) {
-        activeId = workspaces[0].id;
-        setSavedActiveWorkspaceId(activeId);
-      }
-      cachedActiveWorkspaceId = activeId;
-
-      // 2. Fetch Active Workspace Links
-      const links = await apiGetWorkspaceLinks(activeId);
-      cachedLinks = links;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cachedLinks));
-    } else {
-      cachedLinks = [];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cachedLinks));
-    }
-
-    notifyListeners();
-    return { workspaces: cachedWorkspaces, links: cachedLinks };
-  } catch (err) {
-    console.warn('Backend sync failed:', err.message);
-    notifyListeners();
-    return { workspaces: cachedWorkspaces, links: cachedLinks };
-  }
+export const initializeLocalStore = () => {
+  const localWorkspaces = localStorage.getItem(WORKSPACE_STORAGE_KEY);
+  cachedWorkspaces = localWorkspaces ? JSON.parse(localWorkspaces) : INITIAL_WORKSPACES;
+  cachedLinks = readLocalLinks();
+  notifyListeners();
+  return { workspaces: cachedWorkspaces, links: cachedLinks };
 };
 
-// Auto-trigger sync on module load
+// Initialize the browser-local cache on module load.
 if (typeof window !== 'undefined') {
-  syncFromBackend();
+  initializeLocalStore();
 }
 
 // ==========================================
@@ -154,24 +97,13 @@ export const saveWorkspaces = (workspaces) => {
 };
 
 export const getActiveWorkspaceId = () => {
-  return getSavedActiveWorkspaceId() || cachedActiveWorkspaceId || 'ws_personal';
+  return localStorage.getItem(SAVED_ACTIVE_WORKSPACE_KEY) || cachedActiveWorkspaceId || 'ws_personal';
 };
 
-export const setActiveWorkspaceId = async (id) => {
+export const setActiveWorkspaceId = (id) => {
   cachedActiveWorkspaceId = id;
-  setSavedActiveWorkspaceId(id);
+  localStorage.setItem(SAVED_ACTIVE_WORKSPACE_KEY, id);
   localStorage.setItem(ACTIVE_WORKSPACE_KEY, id);
-
-  // Re-fetch links for this newly selected workspace from backend
-  if (getAuthToken()) {
-    try {
-      const links = await apiGetWorkspaceLinks(id);
-      cachedLinks = links || [];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cachedLinks));
-    } catch (e) {
-      console.warn('Failed to fetch workspace links on switch:', e.message);
-    }
-  }
   notifyListeners();
 };
 
@@ -182,15 +114,6 @@ export const getActiveWorkspace = () => {
 };
 
 export const createWorkspace = async ({ name, icon = 'folder', color = '#3b82f6', description = '' }) => {
-  if (getAuthToken()) {
-    const created = await apiCreateWorkspace({ name, icon, color, description });
-    cachedWorkspaces = [created, ...cachedWorkspaces];
-    saveWorkspaces(cachedWorkspaces);
-    await setActiveWorkspaceId(created.id);
-    return created;
-  }
-
-  // Fallback local creation
   const slug = name.toLowerCase().replace(/[^a-z0-9]/g, '-');
   const newWs = {
     id: `ws_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
@@ -209,10 +132,6 @@ export const createWorkspace = async ({ name, icon = 'folder', color = '#3b82f6'
 };
 
 export const deleteWorkspace = async (id) => {
-  if (getAuthToken()) {
-    await apiDeleteWs(id);
-  }
-
   cachedWorkspaces = cachedWorkspaces.filter(w => w.id !== id);
   saveWorkspaces(cachedWorkspaces);
 
@@ -252,15 +171,7 @@ export const buildShortUrl = (slug, domain = null) => {
 
 export const createLink = async (linkData) => {
   const activeWsId = getActiveWorkspaceId();
-  
-  if (getAuthToken()) {
-    const created = await apiCreateWorkspaceLink(activeWsId, linkData);
-    cachedLinks = [created, ...cachedLinks.filter(l => l.id !== created.id)];
-    saveLinks(cachedLinks);
-    return created;
-  }
 
-  // Fallback local link creation
   const newLink = {
     id: 'lp_' + Math.random().toString(36).substring(2, 9),
     workspaceId: linkData.workspaceId || activeWsId || 'ws_personal',
@@ -281,25 +192,12 @@ export const createLink = async (linkData) => {
 };
 
 export const updateLink = async (id, updatedFields) => {
-  const activeWsId = getActiveWorkspaceId();
-  if (getAuthToken()) {
-    const updated = await apiUpdateWorkspaceLink(activeWsId, id, updatedFields);
-    cachedLinks = cachedLinks.map(l => l.id === id ? updated : l);
-    saveLinks(cachedLinks);
-    return updated;
-  }
-
   cachedLinks = cachedLinks.map(l => l.id === id ? { ...l, ...updatedFields } : l);
   saveLinks(cachedLinks);
   return cachedLinks.find(l => l.id === id);
 };
 
 export const deleteLink = async (id) => {
-  const activeWsId = getActiveWorkspaceId();
-  if (getAuthToken()) {
-    await apiDeleteWorkspaceLink(activeWsId, id);
-  }
-
   cachedLinks = cachedLinks.filter(l => l.id !== id);
   saveLinks(cachedLinks);
   return cachedLinks;
@@ -376,16 +274,6 @@ export const buildBioUrl = (handle) => {
 };
 
 export const saveBioPage = async (bioData) => {
-  const activeWsId = getActiveWorkspaceId();
-  if (getAuthToken()) {
-    const saved = await apiSaveWorkspaceBio(activeWsId, bioData);
-    const pages = getStoredBioPages();
-    const idx = pages.findIndex(p => p.handle.toLowerCase() === bioData.handle.toLowerCase());
-    const updated = idx >= 0 ? pages.map((p, i) => i === idx ? saved : p) : [saved, ...pages];
-    saveBioPages(updated);
-    return saved;
-  }
-
   const pages = getStoredBioPages();
   const cleanHandle = bioData.handle.toLowerCase().replace(/[^a-z0-9_-]/g, '');
   const existingIndex = pages.findIndex(p => p.handle.toLowerCase() === cleanHandle);
@@ -436,14 +324,6 @@ export const saveDomains = (domains) => {
 };
 
 export const addDomain = async (domainName) => {
-  const activeWsId = getActiveWorkspaceId();
-  if (getAuthToken()) {
-    const created = await apiAddWorkspaceDomain(activeWsId, domainName);
-    const domains = getStoredDomains();
-    saveDomains([created, ...domains]);
-    return created;
-  }
-
   const domains = getStoredDomains();
   const clean = domainName.toLowerCase().trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
   const newDomain = {
@@ -459,10 +339,6 @@ export const addDomain = async (domainName) => {
 };
 
 export const deleteDomain = async (id) => {
-  const activeWsId = getActiveWorkspaceId();
-  if (getAuthToken()) {
-    await apiDeleteWorkspaceDomain(activeWsId, id);
-  }
   const domains = getStoredDomains();
   const filtered = domains.filter(d => d.id !== id);
   saveDomains(filtered);
@@ -492,10 +368,6 @@ export const getErrorBrandingSettings = () => {
 };
 
 export const saveErrorBrandingSettings = async (settings) => {
-  const activeWsId = getActiveWorkspaceId();
-  if (getAuthToken()) {
-    await apiSaveWorkspaceErrorBranding(activeWsId, settings);
-  }
   localStorage.setItem(ERROR_BRANDING_KEY, JSON.stringify(settings));
 };
 
@@ -525,10 +397,6 @@ export const getWorkspacePixelsSettings = () => {
 };
 
 export const saveWorkspacePixelsSettings = async (settings) => {
-  const activeWsId = getActiveWorkspaceId();
-  if (getAuthToken()) {
-    await apiSaveWorkspacePixels(activeWsId, settings);
-  }
   localStorage.setItem(PIXELS_STORAGE_KEY, JSON.stringify(settings));
 };
 

@@ -241,6 +241,9 @@ export default function BulkShortenerModal({ isOpen, onClose, onLinksCreated }) 
                   <Download size={13} /> Export CSV
                 </button>
               </div>
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', marginBottom: '1rem' }}>
+                These links only resolve in this browser. Export the CSV to keep a backup.
+              </p>
 
               {/* Links Table */}
               <div style={{

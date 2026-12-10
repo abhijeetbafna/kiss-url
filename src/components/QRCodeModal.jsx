@@ -171,6 +171,9 @@ export default function QRCodeModal({ link, onClose }) {
                 {copied ? <><Check size={12} color="#15803d" /> Copied</> : <><Copy size={12} /></>}
               </button>
             </div>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.75rem', marginTop: '0.3rem' }}>
+              This code only resolves in this browser; other devices do not have the saved link.
+            </p>
           </div>
           <button onClick={onClose} className="btn-icon" aria-label="Close modal">
             <X size={16} />

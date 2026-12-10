@@ -15,8 +15,7 @@ import {
   Printer,
   Check
 } from 'lucide-react';
-import { buildShortUrl, getActiveWorkspaceId, getAggregatedWorkspaceAnalytics } from '../services/storageService';
-import { apiGetLinkAnalytics, apiGetWorkspaceAnalytics, getAuthToken } from '../services/api';
+import { buildShortUrl, getAggregatedWorkspaceAnalytics } from '../services/storageService';
 
 const COUNTRY_NAMES = {
   US: 'United States',
@@ -46,35 +45,6 @@ export default function AnalyticsModal({ link, onClose, onRefreshData, isWorkspa
   const [viewMode, setViewMode] = useState(link && !isWorkspaceMode ? 'link' : 'workspace');
   const [timeRange, setTimeRange] = useState('7d'); // 24h | 7d | 30d | all
   const [activeTab, setActiveTab] = useState('overview'); // overview | heatmap | geomap | devices
-  const [serverAnalytics, setServerAnalytics] = useState(null);
-  const [analyticsError, setAnalyticsError] = useState(null);
-  const [isLoadingAnalytics, setIsLoadingAnalytics] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    setServerAnalytics(null);
-    setAnalyticsError(null);
-
-    if (!getAuthToken()) return () => { cancelled = true; };
-
-    const loadAnalytics = async () => {
-      setIsLoadingAnalytics(true);
-      try {
-        const workspaceId = getActiveWorkspaceId();
-        const data = link && viewMode === 'link'
-          ? await apiGetLinkAnalytics(workspaceId, link.id)
-          : await apiGetWorkspaceAnalytics(workspaceId);
-        if (!cancelled) setServerAnalytics(data);
-      } catch (error) {
-        if (!cancelled) setAnalyticsError(error.message);
-      } finally {
-        if (!cancelled) setIsLoadingAnalytics(false);
-      }
-    };
-
-    loadAnalytics();
-    return () => { cancelled = true; };
-  }, [link, viewMode]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -87,18 +57,18 @@ export default function AnalyticsModal({ link, onClose, onRefreshData, isWorkspa
   // Compute Active Analytics Payload (Single link vs. Aggregated Workspace)
   const aggregated = getAggregatedWorkspaceAnalytics();
 
-  let activeAnalytics = serverAnalytics || link?.analytics || {
+  let activeAnalytics = link?.analytics || {
     referrers: {},
     devices: {},
     countries: {},
     clickHistory: []
   };
 
-  let totalClicks = serverAnalytics?.totalClicks ?? link?.clicks ?? 0;
+  let totalClicks = link?.clicks || 0;
 
   if (viewMode === 'workspace' || !link) {
-    activeAnalytics = serverAnalytics || aggregated;
-    totalClicks = serverAnalytics?.totalClicks ?? aggregated.totalClicks;
+    activeAnalytics = aggregated;
+    totalClicks = aggregated.totalClicks;
   }
 
   const referrers = Object.entries(activeAnalytics.referrers || {}).sort((a, b) => b[1] - a[1]);
@@ -178,7 +148,7 @@ export default function AnalyticsModal({ link, onClose, onRefreshData, isWorkspa
           <div style={{ flex: 1, overflow: 'hidden' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.2rem' }}>
               <h2 style={{ fontSize: '1.2rem', fontWeight: '700', color: 'var(--text-primary)', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <BarChart3 size={18} /> {viewMode === 'workspace' ? 'Workspace Visual Analytics' : (link.title || link.slug)}
+                <BarChart3 size={18} /> {viewMode === 'workspace' ? 'Local Link Analytics' : (link.title || link.slug)}
               </h2>
               {link && (
                 <div style={{ display: 'flex', gap: '0.2rem', backgroundColor: 'var(--bg-muted)', padding: '2px', borderRadius: 'var(--radius-sm)' }}>
@@ -208,7 +178,7 @@ export default function AnalyticsModal({ link, onClose, onRefreshData, isWorkspa
                       borderRadius: 'var(--radius-xs)'
                     }}
                   >
-                    All Workspace
+                    All links
                   </button>
                 </div>
               )}
@@ -227,7 +197,7 @@ export default function AnalyticsModal({ link, onClose, onRefreshData, isWorkspa
             )}
             {viewMode === 'workspace' && (
               <p style={{ fontSize: '0.785rem', color: 'var(--text-muted)' }}>
-                Aggregated performance across all links, campaigns, and traffic sources in this workspace.
+                Aggregated performance across links saved in this browser.
               </p>
             )}
           </div>
@@ -339,16 +309,6 @@ export default function AnalyticsModal({ link, onClose, onRefreshData, isWorkspa
 
         {/* Analytics Body */}
         <div className="modal-body">
-          {analyticsError && (
-            <p role="alert" style={{ color: 'var(--error-text)', fontSize: '0.85rem', marginBottom: '1rem' }}>
-              Could not load account analytics: {analyticsError}
-            </p>
-          )}
-          {isLoadingAnalytics && (
-            <p role="status" style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '1rem' }}>
-              Loading recorded click activity…
-            </p>
-          )}
           {/* 1. KEY METRICS STRIP */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '0.65rem', marginBottom: '1.25rem' }}>
             <div style={{ backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-default)', borderRadius: 'var(--radius-md)', padding: '0.75rem 0.9rem' }}>

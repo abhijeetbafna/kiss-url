@@ -11,13 +11,10 @@ import AnalyticsModal from './components/AnalyticsModal';
 import SimulatorModal from './components/SimulatorModal';
 import BioPageRenderer from './components/BioPageRenderer';
 import BioPageStudioModal from './components/BioPageStudioModal';
-import CustomDomainModal from './components/CustomDomainModal';
 import SafetyAuditModal from './components/SafetyAuditModal';
 import ErrorBrandingModal from './components/ErrorBrandingModal';
 import BulkShortenerModal from './components/BulkShortenerModal';
-import AuthModal from './components/AuthModal';
 import PixelManagerModal from './components/PixelManagerModal';
-import WebhookManagerModal from './components/WebhookManagerModal';
 import UserManualModal from './components/UserManualModal';
 
 import { 
@@ -26,16 +23,12 @@ import {
   deleteLink, 
   getActiveWorkspaceId, 
   setActiveWorkspaceId,
-  syncFromBackend,
   subscribeToStore
 } from './services/storageService';
-import { apiGetMe, getAuthToken, apiGetWorkspaceLinks } from './services/api';
 
 export default function App() {
   const [links, setLinks] = useState(getStoredLinks());
   const [, setActiveWsId] = useState(getActiveWorkspaceId());
-  const [user, setUser] = useState(null);
-  const [dataError, setDataError] = useState(null);
   
   // Theme state: default 'light'
   const [theme, setTheme] = useState(() => {
@@ -43,14 +36,11 @@ export default function App() {
   });
 
   // Modal states
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isPixelModalOpen, setIsPixelModalOpen] = useState(false);
-  const [isWebhookModalOpen, setIsWebhookModalOpen] = useState(false);
   const [isWorkspaceAnalyticsOpen, setIsWorkspaceAnalyticsOpen] = useState(false);
   const [isUserManualOpen, setIsUserManualOpen] = useState(false);
   const [isBioStudioOpen, setIsBioStudioOpen] = useState(false);
-  const [isDomainModalOpen, setIsDomainModalOpen] = useState(false);
   const [isBulkModalOpen, setIsBulkModalOpen] = useState(false);
   const [isSafetyModalOpen, setIsSafetyModalOpen] = useState(false);
   const [isErrorBrandingModalOpen, setIsErrorBrandingModalOpen] = useState(false);
@@ -94,50 +84,13 @@ export default function App() {
     setTheme(prev => prev === 'light' ? 'dark' : 'light');
   };
 
-  // Re-fetch current workspace links
-  const loadData = async (wsId = null) => {
-    const currentId = wsId || getActiveWorkspaceId();
-    if (getAuthToken()) {
-      try {
-        const backendLinks = await apiGetWorkspaceLinks(currentId);
-        if (Array.isArray(backendLinks)) {
-          setLinks(backendLinks);
-          setDataError(null);
-          return;
-        }
-      } catch (err) {
-        setDataError(`Could not load workspace links: ${err.message}`);
-        setLinks([]);
-        return;
-      }
-    }
-    setDataError(null);
-    const data = getStoredLinks();
-    setLinks(data);
+  // Refresh links from browser-local storage.
+  const loadData = async () => {
+    setLinks(getStoredLinks());
   };
 
-  // Initial mount: check auth session & subscribe to store changes
+  // Subscribe to changes in browser-local storage.
   useEffect(() => {
-    const checkAuth = async () => {
-      if (getAuthToken()) {
-        try {
-          const res = await apiGetMe();
-          if (res.user) {
-            setUser(res.user);
-            await syncFromBackend();
-          }
-        } catch {
-          console.warn('Session expired or unauthorized');
-        }
-      } else {
-        // Run initial sync for unauthenticated/demo
-        await syncFromBackend();
-      }
-      loadData();
-    };
-
-    checkAuth();
-
     const unsubscribe = subscribeToStore(() => {
       setLinks(getStoredLinks());
       setActiveWsId(getActiveWorkspaceId());
@@ -161,17 +114,6 @@ export default function App() {
     }
   };
 
-  const handleAuthSuccess = async (authUser, workspaces, activeWsId) => {
-    setUser(authUser);
-    setDataError(null);
-    if (activeWsId) {
-      setActiveWsId(activeWsId);
-      await setActiveWorkspaceId(activeWsId);
-    }
-    await syncFromBackend();
-    await loadData(activeWsId);
-  };
-
   // If visiting a Link-in-Bio profile route, render the BioPageRenderer
   if (bioHandle) {
     return <BioPageRenderer handle={bioHandle} />;
@@ -188,17 +130,13 @@ export default function App() {
       <Navbar
         theme={theme}
         onToggleTheme={toggleTheme}
-        user={user}
-        onOpenAuthModal={() => setIsAuthModalOpen(true)}
         onOpenCreateModal={() => {
           setCreateInitialData(null);
           setIsCreateModalOpen(true);
         }}
         onOpenPixelModal={() => setIsPixelModalOpen(true)}
-        onOpenWebhookModal={() => setIsWebhookModalOpen(true)}
         onOpenWorkspaceAnalytics={() => setIsWorkspaceAnalyticsOpen(true)}
         onOpenBioStudio={() => setIsBioStudioOpen(true)}
-        onOpenDomainModal={() => setIsDomainModalOpen(true)}
         onOpenBulkModal={() => setIsBulkModalOpen(true)}
         onOpenSafetyModal={() => setIsSafetyModalOpen(true)}
         onOpenErrorBrandingModal={() => setIsErrorBrandingModalOpen(true)}
@@ -206,7 +144,7 @@ export default function App() {
         onWorkspaceChanged={async (wsId) => {
           setActiveWsId(wsId);
           await setActiveWorkspaceId(wsId);
-          await loadData(wsId);
+          await loadData();
         }}
         totalLinks={links.length}
       />
@@ -215,7 +153,6 @@ export default function App() {
       <div className="app-content" style={{ maxWidth: '1120px', margin: '0 auto', padding: '0 1.25rem' }}>
         {/* 2. Primary Hero Shortener */}
         <LandingHero
-          isAuthenticated={Boolean(user)}
           onLinkCreated={handleLinkCreated}
           onOpenQR={(link) => setActiveQRLink(link)}
           onOpenSimulator={(link) => setActiveSimulatorLink(link)}
@@ -241,12 +178,6 @@ export default function App() {
             </div>
           </div>
 
-          {dataError && (
-            <p role="alert" style={{ color: 'var(--error-text)', fontSize: '0.85rem', marginBottom: '1rem' }}>
-              {dataError}
-            </p>
-          )}
-
           <LinkList
             links={links}
             onDelete={handleDelete}
@@ -260,24 +191,15 @@ export default function App() {
 
       {/* 7. Footer */}
       <Footer
-        isAuthenticated={Boolean(user)}
         onOpenUserManual={() => setIsUserManualOpen(true)}
         onOpenCreateModal={() => setIsCreateModalOpen(true)}
         onOpenBulkModal={() => setIsBulkModalOpen(true)}
         onOpenWorkspaceAnalytics={() => setIsWorkspaceAnalyticsOpen(true)}
         onOpenBioStudio={() => setIsBioStudioOpen(true)}
-        onOpenDomainModal={() => setIsDomainModalOpen(true)}
-        onOpenWebhookModal={() => setIsWebhookModalOpen(true)}
+        onOpenPixelModal={() => setIsPixelModalOpen(true)}
       />
 
       {/* 8. Specialized Modals */}
-      <AuthModal
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        user={user}
-        onAuthSuccess={handleAuthSuccess}
-      />
-
       <LinkCreatorModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
@@ -294,7 +216,6 @@ export default function App() {
         }}
         onOpenBioStudio={() => setIsBioStudioOpen(true)}
         onOpenPixelModal={() => setIsPixelModalOpen(true)}
-        onOpenWebhookModal={() => setIsWebhookModalOpen(true)}
         onOpenWorkspaceAnalytics={() => setIsWorkspaceAnalyticsOpen(true)}
       />
 
@@ -333,19 +254,9 @@ export default function App() {
         onClose={() => setIsPixelModalOpen(false)}
       />
 
-      <WebhookManagerModal
-        isOpen={isWebhookModalOpen}
-        onClose={() => setIsWebhookModalOpen(false)}
-      />
-
       <BioPageStudioModal
         isOpen={isBioStudioOpen}
         onClose={() => setIsBioStudioOpen(false)}
-      />
-
-      <CustomDomainModal
-        isOpen={isDomainModalOpen}
-        onClose={() => setIsDomainModalOpen(false)}
       />
 
       <BulkShortenerModal

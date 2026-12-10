@@ -4,11 +4,10 @@ import {
   BarChart3,
   BookOpen,
   Download,
-  Globe,
   Layers,
   Link2,
-  UserRound,
-  Webhook
+  Target,
+  UserRound
 } from 'lucide-react';
 import { exportLinksAsCSV, exportLinksAsJSON } from '../services/storageService';
 
@@ -23,14 +22,12 @@ const FooterLink = ({ icon: Icon, children, onClick }) => (
 );
 
 export default function Footer({
-  isAuthenticated,
   onOpenUserManual,
   onOpenCreateModal,
   onOpenBulkModal,
   onOpenWorkspaceAnalytics,
   onOpenBioStudio,
-  onOpenDomainModal,
-  onOpenWebhookModal
+  onOpenPixelModal
 }) {
   return (
     <footer className="site-footer">
@@ -39,7 +36,7 @@ export default function Footer({
           <div className="footer-guide-icon"><BookOpen size={19} /></div>
           <div>
             <h2>Need a hand getting started?</h2>
-            <p>Browse the guide for link setup, QR codes, and workspace tools.</p>
+            <p>Browse the guide for link setup, QR codes, and local analytics.</p>
           </div>
         </div>
         <button type="button" onClick={onOpenUserManual} className="btn btn-primary">
@@ -72,25 +69,20 @@ export default function Footer({
         </section>
 
         <section>
-          <h3>Workspace tools</h3>
+          <h3>Local tools</h3>
           <FooterLink icon={UserRound} onClick={onOpenBioStudio}>Bio pages</FooterLink>
-          <FooterLink icon={Globe} onClick={onOpenDomainModal}>Custom domains</FooterLink>
-          <FooterLink icon={Webhook} onClick={onOpenWebhookModal}>Webhooks</FooterLink>
+          <FooterLink icon={Target} onClick={onOpenPixelModal}>Tracking ID settings</FooterLink>
         </section>
 
         <section className="footer-storage">
           <h3>Where your data lives</h3>
-          <p>
-            {isAuthenticated
-              ? 'Account links and click events are stored by the API in a server-side JSON file.'
-              : 'Guest links stay in this browser and are not shareable.'}
-          </p>
+          <p>Links and click activity are saved in this browser only. They are not uploaded or synced to other devices.</p>
         </section>
       </div>
 
       <div className="footer-bottom">
         <span>© {CURRENT_YEAR} CatURL</span>
-        <span>{isAuthenticated ? 'Account workspace' : 'Browser-local preview'}</span>
+        <span>Browser-local only</span>
       </div>
     </footer>
   );

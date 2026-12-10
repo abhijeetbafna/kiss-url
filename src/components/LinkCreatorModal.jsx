@@ -26,7 +26,6 @@ import {
 import SocialCardPreview from './SocialCardPreview';
 import confetti from 'canvas-confetti';
 import { auditUrlSafety } from '../services/storageService';
-import { apiCheckLinkHealth } from '../services/api';
 
 const COUNTRY_OPTIONS = [
   { code: 'US', name: 'United States (US)' },
@@ -134,42 +133,30 @@ export default function LinkCreatorModal({ isOpen, onClose, onLinkCreated, initi
   const [utmTerm, setUtmTerm] = useState(initialData?.utmTerm || '');
   const [utmContent, setUtmContent] = useState(initialData?.utmContent || '');
 
-  // Health Sentinel status
+  // Local URL format checks only; no request is sent to the destination.
   const [healthStatus, setHealthStatus] = useState(null);
-  const [isCheckingHealth, setIsCheckingHealth] = useState(false);
 
   // Live Simulator sandbox states
   const [simDevice, setSimDevice] = useState('Desktop');
   const [simCountry, setSimCountry] = useState('US');
   const [simResult, setSimResult] = useState(null);
 
-  // Auto audit health sentinel whenever targetUrl changes
+  // Run a local URL check whenever the destination changes.
   useEffect(() => {
     if (!targetUrl || !targetUrl.includes('.')) {
       setHealthStatus(null);
       return;
     }
 
-    const timer = setTimeout(async () => {
-      setIsCheckingHealth(true);
-      try {
-        const fullUrl = targetUrl.startsWith('http') ? targetUrl : `https://${targetUrl}`;
-        const res = await apiCheckLinkHealth(fullUrl);
-        setHealthStatus(res);
-      } catch {
-        const localAudit = auditUrlSafety(targetUrl);
-        setHealthStatus({
-          isHealthy: localAudit.isSafe,
-          statusCode: localAudit.isSafe ? 200 : 400,
-          statusText: localAudit.isSafe ? 'OK (Simulated)' : localAudit.flaggedIssues[0] || 'Unsafe',
-          latencyMs: 42,
-          isHttps: targetUrl.startsWith('https://'),
-          flaggedReason: localAudit.flaggedIssues[0] || null
-        });
-      } finally {
-        setIsCheckingHealth(false);
-      }
-    }, 400);
+    const timer = setTimeout(() => {
+      const localAudit = auditUrlSafety(targetUrl);
+      setHealthStatus({
+        isHealthy: localAudit.isSafe,
+        statusText: localAudit.isSafe ? 'Basic format checks passed' : localAudit.flaggedIssues[0] || 'Review URL',
+        isHttps: /^https:\/\//i.test(targetUrl),
+        flaggedReason: localAudit.flaggedIssues[0] || null
+      });
+    }, 250);
 
     return () => clearTimeout(timer);
   }, [targetUrl]);
@@ -462,13 +449,11 @@ export default function LinkCreatorModal({ isOpen, onClose, onLinkCreated, initi
                     fontSize: '0.75rem'
                   }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                      <Activity size={13} style={{ color: isCheckingHealth ? 'var(--accent)' : '#10b981' }} />
-                      <span style={{ color: 'var(--text-muted)' }}>Sentinel Health:</span>
-                      {isCheckingHealth ? (
-                        <span style={{ color: 'var(--text-muted)' }}>Pinging destination...</span>
-                      ) : healthStatus?.isHealthy ? (
+                      <Activity size={13} style={{ color: '#10b981' }} />
+                      <span style={{ color: 'var(--text-muted)' }}>Local URL check:</span>
+                      {healthStatus?.isHealthy ? (
                         <span className="tabular-nums" style={{ color: '#15803d', fontWeight: '600', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
-                          <CheckCircle2 size={12} /> 200 OK ({healthStatus.latencyMs}ms) • {healthStatus.isHttps ? 'HTTPS Secure' : 'HTTP'}
+                          <CheckCircle2 size={12} /> {healthStatus.statusText} • {healthStatus.isHttps ? 'HTTPS' : 'HTTP'}
                         </span>
                       ) : (
                         <span style={{ color: 'var(--warning-text)', fontWeight: '600', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
@@ -476,7 +461,7 @@ export default function LinkCreatorModal({ isOpen, onClose, onLinkCreated, initi
                         </span>
                       )}
                     </div>
-                    <span className="badge" style={{ fontSize: '0.65rem' }}>Live Sentinel</span>
+                    <span className="badge" style={{ fontSize: '0.65rem' }}>Local Check</span>
                   </div>
                 )}
               </div>

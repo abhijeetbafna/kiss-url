@@ -6,7 +6,7 @@ import {
 import confetti from 'canvas-confetti';
 import { buildShortUrl } from '../services/storageService';
 
-export default function LandingHero({ isAuthenticated, onLinkCreated, onOpenQR, onOpenSimulator, onOpenStudioModal }) {
+export default function LandingHero({ onLinkCreated, onOpenQR, onOpenSimulator, onOpenStudioModal }) {
   const [urlInput, setUrlInput] = useState('');
   const [customSlug, setCustomSlug] = useState('');
   const [showOptions, setShowOptions] = useState(false);
@@ -141,7 +141,7 @@ export default function LandingHero({ isAuthenticated, onLinkCreated, onOpenQR, 
         maxWidth: '560px',
         marginInline: 'auto'
       }}>
-        Shorten a URL and copy the result. Try it in this browser, or sign in to use a shared workspace.
+        Shorten links and track clicks in this browser. Your links stay on this device and do not sync to others.
       </p>
 
       {/* Monolithic Shortener Widget */}
@@ -287,7 +287,7 @@ export default function LandingHero({ isAuthenticated, onLinkCreated, onOpenQR, 
                 <Check size={12} /> Ready
               </span>
               <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                {isAuthenticated ? 'Your short link is ready to share.' : 'Saved in this browser; other people and devices cannot use it.'}
+                This short link is saved in this browser and will not work on other devices.
               </span>
             </div>
 
@@ -350,7 +350,7 @@ export default function LandingHero({ isAuthenticated, onLinkCreated, onOpenQR, 
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'flex-start', gap: '1.5rem', fontSize: '0.8rem', color: 'var(--text-muted)', flexWrap: 'wrap' }}>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--brand-green-deep)' }} /> No sign-up to try</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--brand-green-deep)' }} /> Saved locally</span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--brand-green-deep)' }} /> Custom aliases</span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--brand-green-deep)' }} /> QR codes</span>
       </div>

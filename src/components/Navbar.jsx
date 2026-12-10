@@ -3,14 +3,11 @@ import {
   Plus, 
   Sun, 
   Moon, 
-  Globe, 
   User, 
   ShieldCheck, 
   Layers, 
-  LogIn, 
   ChevronDown, 
   Target, 
-  Webhook, 
   BarChart3, 
   BookOpen, 
   Compass,
@@ -21,14 +18,10 @@ import WorkspaceSwitcher from './WorkspaceSwitcher';
 export default function Navbar({ 
   theme, 
   onToggleTheme, 
-  user,
-  onOpenAuthModal,
   onOpenCreateModal, 
   onOpenPixelModal,
-  onOpenWebhookModal,
   onOpenWorkspaceAnalytics,
   onOpenBioStudio, 
-  onOpenDomainModal, 
   onOpenBulkModal,
   onOpenSafetyModal,
   onOpenErrorBrandingModal,
@@ -173,24 +166,7 @@ export default function Navbar({
                     </div>
                   </div>
 
-                  {/* Item 2: Webhooks Hub */}
-                  <div
-                    onClick={() => {
-                      setIsFeaturesOpen(false);
-                      onOpenWebhookModal();
-                    }}
-                    className="menu-item"
-                  >
-                    <div className="menu-item-icon" style={{ color: '#a855f7' }}>
-                      <Webhook size={15} />
-                    </div>
-                    <div className="menu-item-content">
-                      <div className="menu-item-title">Webhooks Hub</div>
-                      <div className="menu-item-desc">Slack & Discord alerts</div>
-                    </div>
-                  </div>
-
-                  {/* Item 3: Bio Link Studio */}
+                  {/* Item 2: Bio Link Studio */}
                   <div
                     onClick={() => {
                       setIsFeaturesOpen(false);
@@ -204,23 +180,6 @@ export default function Navbar({
                     <div className="menu-item-content">
                       <div className="menu-item-title">Bio Link Studio</div>
                       <div className="menu-item-desc">Creator pages & leads</div>
-                    </div>
-                  </div>
-
-                  {/* Item 4: Custom Domains */}
-                  <div
-                    onClick={() => {
-                      setIsFeaturesOpen(false);
-                      onOpenDomainModal();
-                    }}
-                    className="menu-item"
-                  >
-                    <div className="menu-item-icon" style={{ color: '#f59e0b' }}>
-                      <Globe size={15} />
-                    </div>
-                    <div className="menu-item-content">
-                      <div className="menu-item-title">Custom Domains</div>
-                      <div className="menu-item-desc">Requires deployment setup</div>
                     </div>
                   </div>
 
@@ -301,7 +260,7 @@ export default function Navbar({
           </button>
         </nav>
 
-        {/* Right: Theme & Account & Action */}
+        {/* Right: Theme & Action */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexShrink: 0 }}>
           <button
             onClick={onToggleTheme}
@@ -310,47 +269,6 @@ export default function Navbar({
             aria-label="Toggle Theme"
           >
             {theme === 'light' ? <Moon size={14} /> : <Sun size={14} />}
-          </button>
-
-          {/* Account Profile Button */}
-          <button
-            onClick={onOpenAuthModal}
-            className="btn btn-secondary"
-            style={{ 
-              fontSize: '0.8rem', 
-              padding: '0.35rem 0.65rem', 
-              display: 'inline-flex', 
-              alignItems: 'center', 
-              gap: '0.35rem',
-            }}
-            title={user ? `Signed in as ${user.email}` : 'Sign In or Switch Account'}
-          >
-            {user ? (
-              <>
-                <span style={{ 
-                  width: '16px', 
-                  height: '16px', 
-                  borderRadius: '50%', 
-                  backgroundColor: 'var(--primary-bg)', 
-                  color: 'var(--primary-fg)', 
-                  fontSize: '0.65rem', 
-                  fontWeight: '700', 
-                  display: 'flex', 
-                  alignItems: 'center', 
-                  justifyContent: 'center' 
-                }}>
-                  {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
-                </span>
-                <span style={{ maxWidth: '85px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontWeight: '500' }}>
-                  {user.name || 'Account'}
-                </span>
-              </>
-            ) : (
-              <>
-                <LogIn size={13} />
-                <span>Sign In</span>
-              </>
-            )}
           </button>
 
           {/* + New Link Primary CTA */}
