@@ -15,7 +15,7 @@ import confetti from 'canvas-confetti';
 export default function BulkShortenerModal({ isOpen, onClose, onLinksCreated }) {
   const [activeTab, setActiveTab] = useState('paste'); // paste | csv
   const [urlsText, setUrlsText] = useState('');
-  const [domain, setDomain] = useState('kiss.url');
+  const [domain, setDomain] = useState(() => window.location.host);
   const [tags, setTags] = useState('Campaign, Bulk');
   const [createdResults, setCreatedResults] = useState([]);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -173,7 +173,7 @@ export default function BulkShortenerModal({ isOpen, onClose, onLinksCreated }) 
                         onChange={(e) => setDomain(e.target.value)}
                         className="input"
                       >
-                        <option value="kiss.url">kiss.url</option>
+                        <option value={domain}>{domain}</option>
                         <option value="go.bio">go.bio</option>
                         <option value="click.to">click.to</option>
                       </select>

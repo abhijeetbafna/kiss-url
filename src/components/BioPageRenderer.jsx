@@ -66,7 +66,7 @@ export default function BioPageRenderer({ handle, onBack }) {
           The profile @{handle} does not exist or has been removed.
         </p>
         <a href="/" className="btn btn-primary" style={{ display: 'inline-flex' }}>
-          <ArrowLeft size={14} /> Back to KissURL
+          <ArrowLeft size={14} /> Back to CatURL
         </a>
       </div>
     );
@@ -432,7 +432,7 @@ export default function BioPageRenderer({ handle, onBack }) {
             gap: '0.35rem'
           }}
         >
-          <Sparkles size={11} /> Created with KissURL
+          <Sparkles size={11} /> Created with CatURL
         </a>
       </div>
     </div>

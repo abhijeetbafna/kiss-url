@@ -31,14 +31,14 @@ export default function ZeroCostDeployModal({ isOpen, onClose }) {
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.25rem' }}>
           <span className="badge badge-emerald">
-            <Zap size={12} /> $0/Month Production Architecture
+            <Zap size={12} /> Deployment blueprint
           </span>
         </div>
         <h2 style={{ fontSize: '1.45rem', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
           Zero-Cost Production Deployment
         </h2>
         <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', marginBottom: '1.25rem' }}>
-          Deploy your KissURL instance globally with 0 ongoing server bills.
+          Deploy your CatURL instance using the hosting and storage providers you configure.
         </p>
 
         {/* 3 Pillars of $0 Stack */}

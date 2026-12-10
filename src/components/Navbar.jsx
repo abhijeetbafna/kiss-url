@@ -13,10 +13,8 @@ import {
   Webhook, 
   BarChart3, 
   BookOpen, 
-  Zap, 
   Compass,
-  ArrowRight,
-  Sparkles
+  ArrowRight
 } from 'lucide-react';
 import WorkspaceSwitcher from './WorkspaceSwitcher';
 
@@ -99,26 +97,14 @@ export default function Navbar({
               scrollToSection('hero-section');
             }}
           >
-            <div style={{
-              width: '26px',
-              height: '26px',
-              borderRadius: '6px',
-              backgroundColor: 'var(--primary-bg)',
-              color: 'var(--primary-fg)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: '0 2px 6px rgba(0,0,0,0.08)'
-            }}>
-              <Zap size={14} style={{ fill: 'currentColor' }} />
-            </div>
+            <img src="/caturl-mark.svg" width="30" height="30" alt="" />
             <span style={{ 
               fontSize: '1rem', 
               fontWeight: '800', 
               letterSpacing: '-0.03em', 
               color: 'var(--text-primary)' 
             }}>
-              KissURL
+              CatURL
             </span>
           </a>
 
@@ -182,8 +168,8 @@ export default function Navbar({
                       <Target size={15} />
                     </div>
                     <div className="menu-item-content">
-                      <div className="menu-item-title">Retargeting Pixels</div>
-                      <div className="menu-item-desc">Meta, GA4 & TikTok tags</div>
+                      <div className="menu-item-title">Tracking IDs</div>
+                      <div className="menu-item-desc">Saved configuration only</div>
                     </div>
                   </div>
 
@@ -234,7 +220,7 @@ export default function Navbar({
                     </div>
                     <div className="menu-item-content">
                       <div className="menu-item-title">Custom Domains</div>
-                      <div className="menu-item-desc">Branded CNAME setups</div>
+                      <div className="menu-item-desc">Requires deployment setup</div>
                     </div>
                   </div>
 
@@ -267,8 +253,8 @@ export default function Navbar({
                       <ShieldCheck size={15} />
                     </div>
                     <div className="menu-item-content">
-                      <div className="menu-item-title">Safety Auditor</div>
-                      <div className="menu-item-desc">Malware & phishing scan</div>
+                      <div className="menu-item-title">Link Checks</div>
+                      <div className="menu-item-desc">URL format and transport checks</div>
                     </div>
                   </div>
                 </div>

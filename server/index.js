@@ -8,10 +8,6 @@ import { db } from './db.js';
 import { requireAuth, requireWorkspaceAccess, JWT_SECRET } from './middleware/auth.js';
 import { safeFetch } from './security/urlGuard.js';
 
-// Demo login is only available outside production unless explicitly enabled.
-const DEMO_LOGIN_ENABLED = process.env.ENABLE_DEMO_LOGIN === 'true' ||
-  (process.env.ENABLE_DEMO_LOGIN !== 'false' && process.env.NODE_ENV !== 'production');
-
 const app = express();
 const PORT = process.env.PORT || 5189;
 
@@ -27,86 +23,7 @@ const authLimiter = rateLimit({
   legacyHeaders: false
 });
 
-app.use(['/api/auth/login', '/api/auth/register', '/api/auth/demo'], authLimiter);
-
-// Seed initial default demo data if needed
-const seedInitialDataIfNeeded = () => {
-  let demoUser = db.getUserByEmail('demo@kissurl.dev');
-  const salt = bcrypt.genSaltSync(10);
-  const demoPasswordHash = bcrypt.hashSync('demo1234', salt);
-
-  if (!demoUser) {
-    demoUser = db.createUser({
-      email: 'demo@kissurl.dev',
-      passwordHash: demoPasswordHash,
-      name: 'Alex Rivera'
-    });
-
-    const wsPersonal = db.createWorkspace({
-      name: 'Personal Space',
-      ownerId: demoUser.id,
-      icon: 'user',
-      color: '#6366f1',
-      description: 'Default personal projects and short links'
-    });
-
-    const wsMarketing = db.createWorkspace({
-      name: 'Growth & Marketing',
-      ownerId: demoUser.id,
-      icon: 'rocket',
-      color: '#10b981',
-      description: 'Campaign, social media, and ad tracking links'
-    });
-
-    // Add initial links
-    db.createLink({
-      workspaceId: wsPersonal.id,
-      creatorId: demoUser.id,
-      slug: 'docs',
-      domain: 'kiss.url',
-      targetUrl: 'https://developer.mozilla.org',
-      title: 'Developer Documentation',
-      tags: ['Docs', 'Resources']
-    });
-
-    db.createLink({
-      workspaceId: wsMarketing.id,
-      creatorId: demoUser.id,
-      slug: 'promo-2026',
-      domain: 'kiss.url',
-      targetUrl: 'https://kissurl.dev',
-      title: 'Summer Launch Campaign',
-      tags: ['Marketing', 'Promo']
-    });
-
-    // Add initial bio page
-    db.saveBioPage({
-      workspaceId: wsPersonal.id,
-      handle: 'alexdev',
-      name: 'Alex Rivera',
-      tagline: 'Staff Product Engineer & Design Architect',
-      bio: 'Building high-performance web applications and minimal design systems.',
-      avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&auto=format&fit=crop&q=80',
-      theme: 'minimal',
-      socials: {
-        twitter: 'alexrivera_dev',
-        linkedin: 'alexrivera',
-        website: 'https://alexrivera.dev',
-        email: 'alex@example.com'
-      },
-      links: [
-        { id: 'bl_1', type: 'link', title: 'Developer Tools & Libraries', subtitle: 'Explore high-performance web utilities', url: 'https://developer.mozilla.org', highlight: true },
-        { id: 'bl_2', type: 'newsletter', title: 'Design Engineering Digest', subtitle: 'Read by 12,000+ front-end developers', url: '' }
-      ]
-    });
-  } else {
-    // Ensure password hash matches
-    demoUser.passwordHash = demoPasswordHash;
-    db.save();
-  }
-};
-
-seedInitialDataIfNeeded();
+app.use(['/api/auth/login', '/api/auth/register'], authLimiter);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
@@ -153,55 +70,11 @@ app.post('/api/auth/register', (req, res) => {
   });
 });
 
-// 1-Click Demo Login Route (Guaranteed Instant Setup & Access)
-app.post('/api/auth/demo', (req, res) => {
-  if (!DEMO_LOGIN_ENABLED) {
-    return res.status(404).json({ error: 'Not found' });
-  }
-  seedInitialDataIfNeeded();
-  let demoUser = db.getUserByEmail('demo@kissurl.dev');
-  if (!demoUser) {
-    const salt = bcrypt.genSaltSync(10);
-    const demoPasswordHash = bcrypt.hashSync('demo1234', salt);
-    demoUser = db.createUser({
-      email: 'demo@kissurl.dev',
-      passwordHash: demoPasswordHash,
-      name: 'Alex Rivera'
-    });
-  }
-
-  let workspaces = db.getWorkspacesForUser(demoUser.id);
-  if (workspaces.length === 0) {
-    const wsPersonal = db.createWorkspace({
-      name: 'Personal Space',
-      ownerId: demoUser.id,
-      icon: 'user',
-      color: '#6366f1',
-      description: 'Default personal projects and short links'
-    });
-    workspaces = [wsPersonal];
-  }
-
-  const token = jwt.sign({ userId: demoUser.id, email: demoUser.email }, JWT_SECRET, { expiresIn: '30d' });
-
-  return res.json({
-    user: { id: demoUser.id, email: demoUser.email, name: demoUser.name },
-    token,
-    workspaces,
-    activeWorkspaceId: workspaces[0].id
-  });
-});
-
 // Login
 app.post('/api/auth/login', (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) {
     return res.status(400).json({ error: 'Email and password are required' });
-  }
-
-  // If attempting demo login, ensure demo account is initialized
-  if (email === 'demo@kissurl.dev') {
-    seedInitialDataIfNeeded();
   }
 
   const user = db.getUserByEmail(email);
@@ -350,7 +223,7 @@ app.post('/api/workspaces/:workspaceId/links', requireAuth, requireWorkspaceAcce
     creatorId: req.user.id,
     targetUrl: targetUrl.startsWith('http') ? targetUrl : `https://${targetUrl}`,
     slug: finalSlug,
-    domain: domain || 'kiss.url',
+    domain: domain || req.get('host'),
     title: title || targetUrl,
     tags: tags || [],
     socialOg,
@@ -524,7 +397,7 @@ app.post('/api/workspaces/:workspaceId/webhooks/:webhookId/test', requireAuth, r
     timestamp: new Date().toISOString(),
     workspaceId: req.params.workspaceId,
     data: {
-      message: '⚡ KissURL Webhook Delivery Test Successful',
+      message: 'CatURL webhook delivery test',
       webhookId: hook.id,
       webhookName: hook.name,
       sampleClick: {
@@ -541,8 +414,8 @@ app.post('/api/workspaces/:workspaceId/webhooks/:webhookId/test', requireAuth, r
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'User-Agent': 'KissURL-Webhook-Agent/2.0',
-        'X-KissURL-Event': 'test.ping'
+        'User-Agent': 'CatURL-Webhook-Agent/2.0',
+        'X-CatURL-Event': 'test.ping'
       },
       redirect: 'manual',
       body: JSON.stringify(testPayload),
@@ -577,7 +450,7 @@ app.post('/api/links/health-check', requireAuth, async (req, res) => {
   const start = Date.now();
   try {
     const candidate = url.startsWith('http') ? url : `https://${url}`;
-    const fetchOpts = { redirect: 'manual', headers: { 'User-Agent': 'KissURL-Sentinel/2.0' }, signal: AbortSignal.timeout(5000) };
+    const fetchOpts = { redirect: 'manual', headers: { 'User-Agent': 'CatURL-Sentinel/2.0' }, signal: AbortSignal.timeout(5000) };
     const response = await safeFetch(candidate, { ...fetchOpts, method: 'HEAD' }).catch(async () => {
       // Fallback to GET
       return await safeFetch(candidate, { ...fetchOpts, method: 'GET' });
@@ -669,8 +542,8 @@ app.get('/api/public/resolve/:slug', (req, res) => {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'User-Agent': 'KissURL-Webhook-Agent/2.0',
-            'X-KissURL-Event': 'click.created'
+            'User-Agent': 'CatURL-Webhook-Agent/2.0',
+            'X-CatURL-Event': 'click.created'
           },
           body: JSON.stringify(payload),
           signal: AbortSignal.timeout(3000)
@@ -720,5 +593,5 @@ app.post('/api/public/bio/:handle/leads', (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`⚡ KissURL Backend API Server running on port ${PORT}`);
+  console.log(`CatURL API server running on port ${PORT}`);
 });

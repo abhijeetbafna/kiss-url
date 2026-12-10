@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { 
-  X, User, Mail, Lock, LogIn, UserPlus, LogOut, CheckCircle2, ShieldCheck, Sparkles 
+  X, User, Mail, Lock, LogIn, UserPlus, LogOut, CheckCircle2, ShieldCheck
 } from 'lucide-react';
-import { apiLogin, apiRegister, apiLogout, apiDemoLogin } from '../services/api';
+import { apiLogin, apiRegister, apiLogout } from '../services/api';
 import confetti from 'canvas-confetti';
 
 export default function AuthModal({ isOpen, onClose, user, onAuthSuccess }) {
@@ -43,25 +43,6 @@ export default function AuthModal({ isOpen, onClose, user, onAuthSuccess }) {
     }
   };
 
-  const handleDemoLogin = async () => {
-    setError('');
-    setLoading(true);
-    try {
-      const res = await apiDemoLogin();
-      confetti({
-        particleCount: 50,
-        spread: 60,
-        origin: { y: 0.6 }
-      });
-      if (onAuthSuccess) onAuthSuccess(res.user, res.workspaces, res.activeWorkspaceId);
-      onClose();
-    } catch (err) {
-      setError(err.message || 'Failed to sign in with demo account.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleLogout = () => {
     apiLogout();
     if (onAuthSuccess) onAuthSuccess(null, [], null);
@@ -79,10 +60,10 @@ export default function AuthModal({ isOpen, onClose, user, onAuthSuccess }) {
         <div className="modal-header">
           <div>
             <h2 style={{ fontSize: '1.15rem', fontWeight: '700', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-              <User size={18} /> {user ? 'Account Profile' : (mode === 'login' ? 'Sign In to KissURL' : 'Create an Account')}
+              <User size={18} /> {user ? 'Account Profile' : (mode === 'login' ? 'Sign In to CatURL' : 'Create an Account')}
             </h2>
             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              {user ? 'Manage your account and workspaces.' : 'Persist your workspaces, links, and analytics.'}
+              {user ? 'Manage your account and workspaces.' : '              Sign in to save your links and workspaces to your account.'}
             </p>
           </div>
           <button onClick={onClose} className="btn-icon" aria-label="Close modal">
@@ -210,16 +191,6 @@ export default function AuthModal({ isOpen, onClose, user, onAuthSuccess }) {
                 style={{ width: '100%', marginBottom: '0.75rem', padding: '0.5rem' }}
               >
                 {loading ? 'Authenticating...' : (mode === 'login' ? 'Sign In' : 'Create Account & Default Workspace')}
-              </button>
-
-              {/* 1-Click Demo Sign-in */}
-              <button
-                type="button"
-                onClick={handleDemoLogin}
-                className="btn btn-secondary"
-                style={{ width: '100%', fontSize: '0.8rem', marginBottom: '1.25rem', gap: '0.35rem' }}
-              >
-                <Sparkles size={13} /> 1-Click Demo Login (Alex Rivera)
               </button>
 
               {/* Toggle Login / Register */}

@@ -7,10 +7,8 @@ import {
   Send, 
   CheckCircle2, 
   AlertCircle, 
-  Key, 
   Activity, 
   Sparkles, 
-  Copy, 
   Check, 
   RotateCw,
   MessageSquare,
@@ -549,9 +547,8 @@ export default function WebhookManagerModal({ isOpen, onClose }) {
 
         {/* Footer */}
         <div className="modal-footer" style={{ justifyContent: 'space-between' }}>
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-            <Key size={12} style={{ color: '#a855f7' }} />
-            Payloads include signature header <code style={{ fontFamily: 'var(--font-mono)', fontSize: '0.725rem', color: 'var(--text-primary)' }}>X-KissURL-Signature</code>
+          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+            Webhook payload signing is not currently supported.
           </div>
           <button
             type="button"

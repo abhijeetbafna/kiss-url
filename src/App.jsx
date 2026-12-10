@@ -1,10 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import LandingHero from './components/LandingHero';
-import ProductDemos from './components/ProductDemos';
-import WorkflowSection from './components/WorkflowSection';
 import LinkList from './components/LinkList';
-import TrustFeatures from './components/TrustFeatures';
 import Footer from './components/Footer';
 import RedirectHandler from './components/RedirectHandler';
 
@@ -36,8 +33,9 @@ import { apiGetMe, getAuthToken, apiGetWorkspaceLinks } from './services/api';
 
 export default function App() {
   const [links, setLinks] = useState(getStoredLinks());
-  const [activeWsId, setActiveWsId] = useState(getActiveWorkspaceId());
+  const [, setActiveWsId] = useState(getActiveWorkspaceId());
   const [user, setUser] = useState(null);
+  const [dataError, setDataError] = useState(null);
   
   // Theme state: default 'light'
   const [theme, setTheme] = useState(() => {
@@ -104,12 +102,16 @@ export default function App() {
         const backendLinks = await apiGetWorkspaceLinks(currentId);
         if (Array.isArray(backendLinks)) {
           setLinks(backendLinks);
+          setDataError(null);
           return;
         }
       } catch (err) {
-        console.warn('Could not load workspace links from backend:', err.message);
+        setDataError(`Could not load workspace links: ${err.message}`);
+        setLinks([]);
+        return;
       }
     }
+    setDataError(null);
     const data = getStoredLinks();
     setLinks(data);
   };
@@ -161,6 +163,7 @@ export default function App() {
 
   const handleAuthSuccess = async (authUser, workspaces, activeWsId) => {
     setUser(authUser);
+    setDataError(null);
     if (activeWsId) {
       setActiveWsId(activeWsId);
       await setActiveWorkspaceId(activeWsId);
@@ -212,6 +215,7 @@ export default function App() {
       <div className="app-content" style={{ maxWidth: '1120px', margin: '0 auto', padding: '0 1.25rem' }}>
         {/* 2. Primary Hero Shortener */}
         <LandingHero
+          isAuthenticated={Boolean(user)}
           onLinkCreated={handleLinkCreated}
           onOpenQR={(link) => setActiveQRLink(link)}
           onOpenSimulator={(link) => setActiveSimulatorLink(link)}
@@ -237,6 +241,12 @@ export default function App() {
             </div>
           </div>
 
+          {dataError && (
+            <p role="alert" style={{ color: 'var(--error-text)', fontSize: '0.85rem', marginBottom: '1rem' }}>
+              {dataError}
+            </p>
+          )}
+
           <LinkList
             links={links}
             onDelete={handleDelete}
@@ -246,37 +256,12 @@ export default function App() {
           />
         </main>
 
-        {/* 4. Interactive Capabilities Demos */}
-        <ProductDemos
-          onOpenCreateModal={() => {
-            setCreateInitialData(null);
-            setIsCreateModalOpen(true);
-          }}
-        />
-
-        {/* 5. How It Works */}
-        <WorkflowSection
-          onOpenCreateModal={() => {
-            setCreateInitialData(null);
-            setIsCreateModalOpen(true);
-          }}
-        />
-
-        {/* 6. Core Pillars */}
-        <TrustFeatures />
       </div>
 
       {/* 7. Footer */}
       <Footer
-        totalLinks={links.length}
-        totalClicks={totalClicks}
+        isAuthenticated={Boolean(user)}
         onOpenUserManual={() => setIsUserManualOpen(true)}
-        onOpenBioStudio={() => setIsBioStudioOpen(true)}
-        onOpenDomainModal={() => setIsDomainModalOpen(true)}
-        onOpenSafetyModal={() => setIsSafetyModalOpen(true)}
-        onOpenPixelModal={() => setIsPixelModalOpen(true)}
-        onOpenWebhookModal={() => setIsWebhookModalOpen(true)}
-        onOpenWorkspaceAnalytics={() => setIsWorkspaceAnalyticsOpen(true)}
       />
 
       {/* 8. Specialized Modals */}

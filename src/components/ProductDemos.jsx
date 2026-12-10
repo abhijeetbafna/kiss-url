@@ -120,7 +120,7 @@ export default function ProductDemos({ onOpenCreateModal }) {
               imageUrl={demoImage}
               destinationUrl="https://github.com/topics/web-development"
               slug="launch"
-              domain="kiss.url"
+              domain={window.location.host}
             />
           </div>
         </div>
@@ -191,9 +191,9 @@ export default function ProductDemos({ onOpenCreateModal }) {
                 Resolved Destination:
               </div>
               <div style={{ fontSize: '0.95rem', fontWeight: '600', color: 'var(--text-primary)', wordBreak: 'break-all' }}>
-                {demoDevice === 'ios' && 'https://apps.apple.com/app/kissurl/id123456789'}
-                {demoDevice === 'android' && 'https://play.google.com/store/apps/details?id=dev.kissurl'}
-                {demoDevice === 'desktop' && 'https://kissurl.dev/download'}
+                {demoDevice === 'ios' && 'https://apps.apple.com'}
+                {demoDevice === 'android' && 'https://play.google.com'}
+                {demoDevice === 'desktop' && 'https://example.com'}
               </div>
             </div>
           </div>

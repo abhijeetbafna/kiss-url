@@ -93,7 +93,7 @@ export default function LinkCreatorModal({ isOpen, onClose, onLinkCreated, initi
   // Form states
   const [targetUrl, setTargetUrl] = useState(initialData?.targetUrl || '');
   const [slug, setSlug] = useState(initialData?.slug || '');
-  const [domain, setDomain] = useState(initialData?.domain || 'kiss.url');
+  const [domain, setDomain] = useState(initialData?.domain || window.location.host);
   const [title, setTitle] = useState(initialData?.title || '');
   const [tags, setTags] = useState(initialData?.tags ? initialData.tags.join(', ') : '');
 
@@ -502,9 +502,7 @@ export default function LinkCreatorModal({ isOpen, onClose, onLinkCreated, initi
                     className="select"
                     style={{ width: '100%' }}
                   >
-                    <option value="kiss.url">kiss.url (Default)</option>
-                    <option value="go.brand.io">go.brand.io (Custom)</option>
-                    <option value="link.io">link.io</option>
+                    <option value={domain}>{domain}</option>
                   </select>
                 </div>
                 <div>

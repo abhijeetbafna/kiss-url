@@ -19,7 +19,7 @@ export default function SocialCardPreview({ title, description, imageUrl, destin
   const displayTitle = title || 'Your Page Title';
   const displayDesc = description || 'A short description of your link that displays when shared on social networks.';
   const displayImage = imageUrl || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1200&auto=format&fit=crop&q=80';
-  const displayUrl = `${domain || 'kiss.url'}/${slug || 'custom-alias'}`;
+  const displayUrl = `${domain || window.location.host}/${slug || 'custom-alias'}`;
 
   return (
     <div style={{ marginTop: '0.5rem' }}>
@@ -91,7 +91,7 @@ export default function SocialCardPreview({ title, description, imageUrl, destin
                 color: '#ffffff',
                 fontWeight: '500'
               }}>
-                {domain || 'kiss.url'}
+                {domain || window.location.host}
               </div>
             </div>
             <div style={{ padding: '10px 12px' }}>
@@ -160,7 +160,7 @@ export default function SocialCardPreview({ title, description, imageUrl, destin
             borderRadius: '0 6px 6px 0',
             fontFamily: 'sans-serif'
           }}>
-            <div style={{ fontSize: '11px', color: '#616061', fontWeight: '600' }}>KissURL • {domain || 'kiss.url'}</div>
+            <div style={{ fontSize: '11px', color: '#616061', fontWeight: '600' }}>CatURL • {domain || window.location.host}</div>
             <div style={{ fontSize: '13px', fontWeight: 'bold', color: '#1264a3', marginTop: '2px' }}>{displayTitle}</div>
             <div style={{ fontSize: '12px', color: '#1d1c1d', marginTop: '2px' }}>{displayDesc}</div>
             <div style={{ marginTop: '6px', borderRadius: '4px', overflow: 'hidden', maxWidth: '280px' }}>

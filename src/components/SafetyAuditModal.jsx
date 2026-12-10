@@ -47,7 +47,7 @@ export default function SafetyAuditModal({ isOpen, onClose, initialUrl = '' }) {
               <ShieldCheck size={18} /> Link Safety & Malware Auditor
             </h2>
             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              Real-time heuristic threat detection for destination URLs.
+              Basic URL format and HTTPS checks. This is not a malware or phishing scanner.
             </p>
           </div>
           <button onClick={onClose} className="btn-icon" aria-label="Close modal">
@@ -174,7 +174,7 @@ export default function SafetyAuditModal({ isOpen, onClose, initialUrl = '' }) {
             gap: '0.45rem'
           }}>
             <ShieldCheck size={14} style={{ color: '#10b981', flexShrink: 0, marginTop: '2px' }} />
-            <span><strong>Safety Guarantee:</strong> KissURL applies heuristic threat models to verify domain reputational integrity, preventing deceptive links, credential phishing attempts, and non-HTTPS vulnerabilities.</span>
+            <span><strong>Link review:</strong> CatURL checks URL structure and transport settings. It cannot guarantee that a destination is safe or free of phishing and malware.</span>
           </div>
         </div>
 

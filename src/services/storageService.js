@@ -1,4 +1,4 @@
-// Storage Service & Backend API Bridge for KissURL
+// Storage Service & Backend API Bridge for CatURL
 // Enforces Server-Authoritative Workspace Isolation & Local Sync Cache
 
 import { 
@@ -31,6 +31,18 @@ const ACTIVE_WORKSPACE_KEY = 'kissurl_active_workspace_id_v1';
 const BIO_STORAGE_KEY = 'kissurl_bio_pages_v1';
 const DOMAIN_STORAGE_KEY = 'kissurl_custom_domains_v1';
 const ERROR_BRANDING_KEY = 'kissurl_error_branding_v1';
+const SAMPLE_LINK_ID = 'lp_sample_1';
+
+const readLocalLinks = () => {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return [];
+  const links = JSON.parse(raw);
+  const realLinks = links.filter((link) => link.id !== SAMPLE_LINK_ID);
+  if (realLinks.length !== links.length) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(realLinks));
+  }
+  return realLinks;
+};
 
 // Initial fallback seeds
 const INITIAL_WORKSPACES = [
@@ -45,50 +57,7 @@ const INITIAL_WORKSPACES = [
   }
 ];
 
-const INITIAL_SAMPLE_LINKS = [
-  {
-    id: 'lp_sample_1',
-    workspaceId: 'ws_personal',
-    slug: 'launch',
-    domain: 'kiss.url',
-    targetUrl: 'https://developer.mozilla.org/en-US/docs/Web',
-    title: 'Web Standards & Documentation',
-    createdAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString(),
-    clicks: 1420,
-    tags: ['Launch', 'Dev'],
-    socialOg: {
-      enabled: true,
-      title: 'Modern Web Development Tools & Libraries',
-      description: 'Explore curated repositories and frameworks for high-performance web applications.',
-      imageUrl: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1200&auto=format&fit=crop&q=80',
-    },
-    routing: {
-      enabled: true,
-      iosUrl: 'https://apps.apple.com',
-      androidUrl: 'https://play.google.com',
-      desktopUrl: 'https://github.com/topics/modern-web',
-    },
-    protection: {
-      isPasswordProtected: false,
-      password: '',
-      expiresAt: '',
-      maxClicks: 5000,
-      fallbackUrl: '',
-    },
-    analytics: {
-      referrers: { 'twitter.com': 640, 'linkedin.com': 320, 'direct': 280, 'github.com': 120, 'reddit.com': 60 },
-      devices: { 'iOS': 680, 'Android': 410, 'macOS': 220, 'Windows': 110 },
-      countries: { 'US': 610, 'GB': 240, 'DE': 190, 'IN': 220, 'CA': 160 },
-      clickHistory: [
-        { date: '2026-10-01', clicks: 180 },
-        { date: '2026-10-02', clicks: 310 },
-        { date: '2026-10-03', clicks: 450 },
-        { date: '2026-10-04', clicks: 280 },
-        { date: '2026-10-05', clicks: 200 },
-      ]
-    }
-  }
-];
+const INITIAL_SAMPLE_LINKS = [];
 
 // In-memory runtime cache for synchronous UI rendering
 let cachedWorkspaces = [];
@@ -121,20 +90,17 @@ export const syncFromBackend = async () => {
       if (localWs) cachedWorkspaces = JSON.parse(localWs);
       else cachedWorkspaces = INITIAL_WORKSPACES;
       
-      const localLinks = localStorage.getItem(STORAGE_KEY);
-      if (localLinks) cachedLinks = JSON.parse(localLinks);
-      else cachedLinks = INITIAL_SAMPLE_LINKS;
+      cachedLinks = readLocalLinks();
       
       notifyListeners();
       return { workspaces: cachedWorkspaces, links: cachedLinks };
     }
 
     // 1. Fetch Workspaces
-    const workspaces = await apiGetWorkspaces().catch(() => []);
-    if (workspaces && workspaces.length > 0) {
-      cachedWorkspaces = workspaces;
-      localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(workspaces));
-
+    const workspaces = await apiGetWorkspaces();
+    cachedWorkspaces = workspaces;
+    localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(workspaces));
+    if (workspaces.length > 0) {
       let activeId = getSavedActiveWorkspaceId();
       if (!activeId || !workspaces.some(w => w.id === activeId)) {
         activeId = workspaces[0].id;
@@ -143,15 +109,19 @@ export const syncFromBackend = async () => {
       cachedActiveWorkspaceId = activeId;
 
       // 2. Fetch Active Workspace Links
-      const links = await apiGetWorkspaceLinks(activeId).catch(() => []);
-      cachedLinks = links || [];
+      const links = await apiGetWorkspaceLinks(activeId);
+      cachedLinks = links;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cachedLinks));
+    } else {
+      cachedLinks = [];
       localStorage.setItem(STORAGE_KEY, JSON.stringify(cachedLinks));
     }
 
     notifyListeners();
     return { workspaces: cachedWorkspaces, links: cachedLinks };
   } catch (err) {
-    console.warn('Backend sync failed, using local cache:', err.message);
+    console.warn('Backend sync failed:', err.message);
+    notifyListeners();
     return { workspaces: cachedWorkspaces, links: cachedLinks };
   }
 };
@@ -213,15 +183,11 @@ export const getActiveWorkspace = () => {
 
 export const createWorkspace = async ({ name, icon = 'folder', color = '#3b82f6', description = '' }) => {
   if (getAuthToken()) {
-    try {
-      const created = await apiCreateWorkspace({ name, icon, color, description });
-      cachedWorkspaces = [created, ...cachedWorkspaces];
-      saveWorkspaces(cachedWorkspaces);
-      await setActiveWorkspaceId(created.id);
-      return created;
-    } catch (e) {
-      console.error('Backend create workspace error, falling back:', e);
-    }
+    const created = await apiCreateWorkspace({ name, icon, color, description });
+    cachedWorkspaces = [created, ...cachedWorkspaces];
+    saveWorkspaces(cachedWorkspaces);
+    await setActiveWorkspaceId(created.id);
+    return created;
   }
 
   // Fallback local creation
@@ -244,11 +210,7 @@ export const createWorkspace = async ({ name, icon = 'folder', color = '#3b82f6'
 
 export const deleteWorkspace = async (id) => {
   if (getAuthToken()) {
-    try {
-      await apiDeleteWs(id);
-    } catch (e) {
-      console.warn('Backend delete workspace error:', e.message);
-    }
+    await apiDeleteWs(id);
   }
 
   cachedWorkspaces = cachedWorkspaces.filter(w => w.id !== id);
@@ -268,11 +230,8 @@ export const deleteWorkspace = async (id) => {
 export const getStoredLinks = () => {
   if (cachedLinks.length > 0) return cachedLinks;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      cachedLinks = JSON.parse(raw);
-      return cachedLinks;
-    }
+    cachedLinks = readLocalLinks();
+    return cachedLinks;
   } catch {}
   return INITIAL_SAMPLE_LINKS;
 };
@@ -288,21 +247,17 @@ export const buildShortUrl = (slug, domain = null) => {
   if (typeof window !== 'undefined' && window.location) {
     return `${window.location.origin}/r/${cleanSlug}`;
   }
-  return `https://${domain || 'kiss.url'}/r/${cleanSlug}`;
+  return `https://${domain || 'caturl.example'}/r/${cleanSlug}`;
 };
 
 export const createLink = async (linkData) => {
   const activeWsId = getActiveWorkspaceId();
   
   if (getAuthToken()) {
-    try {
-      const created = await apiCreateWorkspaceLink(activeWsId, linkData);
-      cachedLinks = [created, ...cachedLinks.filter(l => l.id !== created.id)];
-      saveLinks(cachedLinks);
-      return created;
-    } catch (e) {
-      console.error('Backend create link error, falling back:', e);
-    }
+    const created = await apiCreateWorkspaceLink(activeWsId, linkData);
+    cachedLinks = [created, ...cachedLinks.filter(l => l.id !== created.id)];
+    saveLinks(cachedLinks);
+    return created;
   }
 
   // Fallback local link creation
@@ -312,10 +267,10 @@ export const createLink = async (linkData) => {
     createdAt: new Date().toISOString(),
     clicks: 0,
     analytics: {
-      referrers: { direct: 1 },
-      devices: { Desktop: 1 },
-      countries: { US: 1 },
-      clickHistory: [{ date: new Date().toISOString().split('T')[0], clicks: 1 }]
+      referrers: {},
+      devices: {},
+      countries: {},
+      clickHistory: []
     },
     ...linkData,
   };
@@ -328,14 +283,10 @@ export const createLink = async (linkData) => {
 export const updateLink = async (id, updatedFields) => {
   const activeWsId = getActiveWorkspaceId();
   if (getAuthToken()) {
-    try {
-      const updated = await apiUpdateWorkspaceLink(activeWsId, id, updatedFields);
-      cachedLinks = cachedLinks.map(l => l.id === id ? updated : l);
-      saveLinks(cachedLinks);
-      return updated;
-    } catch (e) {
-      console.warn('Backend update link error:', e);
-    }
+    const updated = await apiUpdateWorkspaceLink(activeWsId, id, updatedFields);
+    cachedLinks = cachedLinks.map(l => l.id === id ? updated : l);
+    saveLinks(cachedLinks);
+    return updated;
   }
 
   cachedLinks = cachedLinks.map(l => l.id === id ? { ...l, ...updatedFields } : l);
@@ -346,11 +297,7 @@ export const updateLink = async (id, updatedFields) => {
 export const deleteLink = async (id) => {
   const activeWsId = getActiveWorkspaceId();
   if (getAuthToken()) {
-    try {
-      await apiDeleteWorkspaceLink(activeWsId, id);
-    } catch (e) {
-      console.warn('Backend delete link error:', e);
-    }
+    await apiDeleteWorkspaceLink(activeWsId, id);
   }
 
   cachedLinks = cachedLinks.filter(l => l.id !== id);
@@ -388,8 +335,6 @@ export const recordRealClick = async (linkId, meta = {}) => {
 
   link.analytics.referrers[referrer] = (link.analytics.referrers[referrer] || 0) + 1;
   link.analytics.devices[device] = (link.analytics.devices[device] || 0) + 1;
-  link.analytics.countries['US'] = (link.analytics.countries['US'] || 0) + 1;
-
   const hist = link.analytics.clickHistory || [];
   const existingDay = hist.find(h => h.date === today);
   if (existingDay) existingDay.clicks += 1;
@@ -427,22 +372,18 @@ export const buildBioUrl = (handle) => {
   if (typeof window !== 'undefined' && window.location) {
     return `${window.location.origin}/bio/${clean}`;
   }
-  return `https://kiss.url/bio/${clean}`;
+  return `https://caturl.example/bio/${clean}`;
 };
 
 export const saveBioPage = async (bioData) => {
   const activeWsId = getActiveWorkspaceId();
   if (getAuthToken()) {
-    try {
-      const saved = await apiSaveWorkspaceBio(activeWsId, bioData);
-      const pages = getStoredBioPages();
-      const idx = pages.findIndex(p => p.handle.toLowerCase() === bioData.handle.toLowerCase());
-      const updated = idx >= 0 ? pages.map((p, i) => i === idx ? saved : p) : [saved, ...pages];
-      saveBioPages(updated);
-      return saved;
-    } catch (e) {
-      console.warn('Backend save bio error:', e);
-    }
+    const saved = await apiSaveWorkspaceBio(activeWsId, bioData);
+    const pages = getStoredBioPages();
+    const idx = pages.findIndex(p => p.handle.toLowerCase() === bioData.handle.toLowerCase());
+    const updated = idx >= 0 ? pages.map((p, i) => i === idx ? saved : p) : [saved, ...pages];
+    saveBioPages(updated);
+    return saved;
   }
 
   const pages = getStoredBioPages();
@@ -497,14 +438,10 @@ export const saveDomains = (domains) => {
 export const addDomain = async (domainName) => {
   const activeWsId = getActiveWorkspaceId();
   if (getAuthToken()) {
-    try {
-      const created = await apiAddWorkspaceDomain(activeWsId, domainName);
-      const domains = getStoredDomains();
-      saveDomains([created, ...domains]);
-      return created;
-    } catch (e) {
-      console.warn('Backend add domain error:', e);
-    }
+    const created = await apiAddWorkspaceDomain(activeWsId, domainName);
+    const domains = getStoredDomains();
+    saveDomains([created, ...domains]);
+    return created;
   }
 
   const domains = getStoredDomains();
@@ -512,10 +449,9 @@ export const addDomain = async (domainName) => {
   const newDomain = {
     id: 'dom_' + Math.random().toString(36).substring(2, 9),
     domain: clean,
-    targetHost: 'cname.kissurl.dev',
-    status: 'active',
-    createdAt: new Date().toISOString(),
-    lastChecked: new Date().toISOString()
+    targetHost: import.meta.env.VITE_CUSTOM_DOMAIN_TARGET || null,
+    status: 'pending',
+    createdAt: new Date().toISOString()
   };
 
   saveDomains([newDomain, ...domains]);
@@ -525,11 +461,7 @@ export const addDomain = async (domainName) => {
 export const deleteDomain = async (id) => {
   const activeWsId = getActiveWorkspaceId();
   if (getAuthToken()) {
-    try {
-      await apiDeleteWorkspaceDomain(activeWsId, id);
-    } catch (e) {
-      console.warn('Backend delete domain error:', e);
-    }
+    await apiDeleteWorkspaceDomain(activeWsId, id);
   }
   const domains = getStoredDomains();
   const filtered = domains.filter(d => d.id !== id);
@@ -544,7 +476,7 @@ export const deleteDomain = async (id) => {
 const DEFAULT_ERROR_BRANDING = {
   customTitle: 'Link Not Found or Inactive',
   customMessage: 'The link you are looking for has been moved, deleted, or is temporarily offline.',
-  brandName: 'KissURL',
+  brandName: 'CatURL',
   logoEmoji: '⚡',
   supportUrl: '',
   showHomeButton: true,
@@ -562,11 +494,7 @@ export const getErrorBrandingSettings = () => {
 export const saveErrorBrandingSettings = async (settings) => {
   const activeWsId = getActiveWorkspaceId();
   if (getAuthToken()) {
-    try {
-      await apiSaveWorkspaceErrorBranding(activeWsId, settings);
-    } catch (e) {
-      console.warn('Backend save error branding error:', e);
-    }
+    await apiSaveWorkspaceErrorBranding(activeWsId, settings);
   }
   localStorage.setItem(ERROR_BRANDING_KEY, JSON.stringify(settings));
 };
@@ -599,11 +527,7 @@ export const getWorkspacePixelsSettings = () => {
 export const saveWorkspacePixelsSettings = async (settings) => {
   const activeWsId = getActiveWorkspaceId();
   if (getAuthToken()) {
-    try {
-      await apiSaveWorkspacePixels(activeWsId, settings);
-    } catch (e) {
-      console.warn('Backend save pixels error:', e);
-    }
+    await apiSaveWorkspacePixels(activeWsId, settings);
   }
   localStorage.setItem(PIXELS_STORAGE_KEY, JSON.stringify(settings));
 };
@@ -763,7 +687,7 @@ export const auditUrlSafety = (url) => {
 // ==========================================
 
 export const createBulkLinks = async (urlList, options = {}) => {
-  const domain = options.domain || 'kiss.url';
+  const domain = options.domain || (typeof window !== 'undefined' ? window.location.host : 'caturl.example');
   const tags = options.tags || ['Bulk'];
   const activeWsId = getActiveWorkspaceId();
   const createdLinks = [];
@@ -810,7 +734,7 @@ export const exportLinksAsJSON = () => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `kissurl_backup_${new Date().toISOString().split('T')[0]}.json`;
+  a.download = `caturl_backup_${new Date().toISOString().split('T')[0]}.json`;
   a.click();
   URL.revokeObjectURL(url);
 };
@@ -833,7 +757,7 @@ export const exportLinksAsCSV = () => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `kissurl_export_${new Date().toISOString().split('T')[0]}.csv`;
+  a.download = `caturl_export_${new Date().toISOString().split('T')[0]}.csv`;
   a.click();
   URL.revokeObjectURL(url);
 };
@@ -877,17 +801,12 @@ export const importLinksFromCSV = (csvText) => {
       workspaceId: activeWsId,
       targetUrl,
       slug,
-      domain: 'kiss.url',
+      domain: typeof window !== 'undefined' ? window.location.host : 'caturl.example',
       title,
       tags: ['Imported'],
       createdAt: new Date().toISOString(),
       clicks: 0,
-      analytics: {
-        referrers: { direct: 1 },
-        devices: { Desktop: 1 },
-        countries: { US: 1 },
-        clickHistory: [{ date: new Date().toISOString().split('T')[0], clicks: 1 }]
-      }
+      analytics: { referrers: {}, devices: {}, countries: {}, clickHistory: [] }
     });
   }
 

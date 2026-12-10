@@ -246,7 +246,7 @@ export default function RedirectHandler({ slug }) {
             </button>
 
             <a href="/" className="btn btn-ghost" style={{ width: '100%', fontSize: '0.8rem' }}>
-              <ArrowLeft size={13} /> Back to KissURL
+              <ArrowLeft size={13} /> Back to CatURL
             </a>
           </form>
         </div>
@@ -271,7 +271,7 @@ export default function RedirectHandler({ slug }) {
             This short link has expired or reached its maximum allowed click limit.
           </p>
           <a href="/" className="btn btn-primary" style={{ display: 'inline-flex' }}>
-            <ArrowLeft size={14} /> Go to KissURL Homepage
+            <ArrowLeft size={14} /> Go to CatURL Homepage
           </a>
         </div>
       )}
@@ -302,7 +302,7 @@ export default function RedirectHandler({ slug }) {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
             <a href="/" className="btn btn-primary" style={{ display: 'inline-flex', justifyContent: 'center' }}>
-              <ArrowLeft size={14} /> Go to {errorBranding.brandName || 'KissURL'}
+              <ArrowLeft size={14} /> Go to {errorBranding.brandName || 'CatURL'}
             </a>
             {errorBranding.supportUrl && (
               <a 

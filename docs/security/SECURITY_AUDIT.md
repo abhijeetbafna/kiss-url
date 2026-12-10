@@ -8,7 +8,7 @@ Scope: static review of `server/` and `src/services/api.js`. No dynamic testing 
 |----|----------|---------|----------|
 | S1 | High | Hardcoded JWT fallback secret. If `JWT_SECRET` is unset in deployment, tokens are forgeable by anyone who reads the repo. | `server/middleware/auth.js:4` |
 | S2 | High | Unauthenticated `POST /api/links/health-check` fetches any user-supplied URL server-side (HEAD, then GET fallback). Open proxy / SSRF to internal networks and cloud metadata endpoints. | `server/index.js:536-586` |
-| S3 | High | Demo login `POST /api/auth/demo` is unauthenticated and issues a real 30-day JWT for `demo@kissurl.dev` with a known password (`demo1234`). Risk depends on whether it is enabled in production. | `server/index.js:139`, `:18`, `:144` |
+| S3 | High | **Resolved:** the unauthenticated demo-login endpoint and seeded demo-account login were removed. | Earlier evidence: `server/index.js` |
 | S4 | Medium | Webhook secrets generated with `Math.random()` (10 base-36 chars, ~52 bits at most, not CSPRNG). Predictable signing keys. | `server/db.js:521` |
 | S5 | Medium | Webhook test endpoint makes outbound requests to user-supplied URLs. Requires auth and workspace access, so the attacker must be a user, but it is still SSRF-capable. | `server/index.js:480` |
 | S6 | Medium | `cors()` with no options allows any origin. Mitigated only if auth is header-based (Bearer), which it is, but still widens exposure. | `server/index.js:11` |
@@ -17,7 +17,7 @@ Scope: static review of `server/` and `src/services/api.js`. No dynamic testing 
 | S9 | Low | `GET /api/workspaces/:workspaceId/error-branding` is unauthenticated. Exposes branding data for any workspace ID. Intent unclear. | `server/index.js:425-428` |
 | S10 | Low | JWT stored in `localStorage` (XSS-readable). Active workspace ID is also stored there. | `src/services/api.js:8-17` |
 | S11 | Low | Webhooks partly persisted in `localStorage` (`kissurl_webhooks_${workspaceId}`), so some data is client-side only and not access-controlled. | `src/services/api.js:310-367` |
-| S12 | Low | Hardcoded support URL (`https://kiss.url/support`). Not a vulnerability; a config concern. | `server/db.js:454` |
+| S12 | Low | **Resolved:** the default support URL was removed. Not a vulnerability; previously a config concern. | Earlier evidence: `server/db.js` |
 
 ## Checked and not a finding
 
@@ -37,7 +37,7 @@ Scope: static review of `server/` and `src/services/api.js`. No dynamic testing 
 
 1. S1: Fail startup when `JWT_SECRET` is unset in production. Random development fallback remains. Verified.
 2. S2: Health-check requires auth, restricts schemes, and validates DNS addresses against private/reserved ranges. Redirect responses are not followed. Verified with code review; add private-address integration tests.
-3. S3: Demo login is blocked in production unless `ENABLE_DEMO_LOGIN=true`. Verified.
+3. S3: Demo-login endpoint and automatic demo-account setup were removed.
 4. S4: Webhook secrets use `crypto.randomBytes(32)`. Existing weak secrets should be rotated.
 5. S5: Webhook test and click dispatch validate outbound URLs with the public-address guard and disable redirects.
 6. S6, S7, S8: CORS can be restricted with `CORS_ORIGIN`; auth routes have a 15-minute rate limit; Helmet and a 1 MB JSON limit are enabled.

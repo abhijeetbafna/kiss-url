@@ -3,20 +3,14 @@ import {
   X, 
   BarChart3, 
   Globe, 
-  Smartphone, 
   Compass, 
-  Calendar, 
   Clock, 
   Activity, 
   TrendingUp, 
   PieChart, 
   Sparkles, 
-  Layers, 
-  CheckCircle2,
   RefreshCw,
-  Zap,
   Download,
-  FileText,
   Tag,
   Printer,
   Check
@@ -47,14 +41,10 @@ const DEVICE_COLORS = {
   Desktop: '#6366f1'
 };
 
-const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
 export default function AnalyticsModal({ link, onClose, onRefreshData, isWorkspaceMode = false }) {
   const [viewMode, setViewMode] = useState(link && !isWorkspaceMode ? 'link' : 'workspace');
   const [timeRange, setTimeRange] = useState('7d'); // 24h | 7d | 30d | all
   const [activeTab, setActiveTab] = useState('overview'); // overview | heatmap | geomap | devices
-  const [hoveredHour, setHoveredHour] = useState(null);
-  const [liveClicks, setLiveClicks] = useState([]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -64,42 +54,14 @@ export default function AnalyticsModal({ link, onClose, onRefreshData, isWorkspa
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
-  // Generate simulated live click feed
-  useEffect(() => {
-    const countries = ['US', 'GB', 'DE', 'IN', 'CA', 'FR', 'SG'];
-    const referrers = ['twitter.com', 'linkedin.com', 'direct', 'github.com', 'google.com'];
-    const devices = ['iOS', 'Android', 'macOS', 'Windows'];
-
-    const initial = [
-      { id: 1, country: 'US', referrer: 'twitter.com', device: 'iOS', time: 'Just now' },
-      { id: 2, country: 'GB', referrer: 'linkedin.com', device: 'macOS', time: '1m ago' },
-      { id: 3, country: 'DE', referrer: 'direct', device: 'Windows', time: '3m ago' },
-      { id: 4, country: 'IN', referrer: 'github.com', device: 'Android', time: '5m ago' },
-    ];
-    setLiveClicks(initial);
-
-    const interval = setInterval(() => {
-      const newClick = {
-        id: Date.now(),
-        country: countries[Math.floor(Math.random() * countries.length)],
-        referrer: referrers[Math.floor(Math.random() * referrers.length)],
-        device: devices[Math.floor(Math.random() * devices.length)],
-        time: 'Just now'
-      };
-      setLiveClicks(prev => [newClick, ...prev.slice(0, 4)]);
-    }, 4500);
-
-    return () => clearInterval(interval);
-  }, []);
-
   // Compute Active Analytics Payload (Single link vs. Aggregated Workspace)
   const aggregated = getAggregatedWorkspaceAnalytics();
 
   let activeAnalytics = link?.analytics || {
-    referrers: { direct: link?.clicks || 1 },
-    devices: { Desktop: link?.clicks || 1 },
-    countries: { US: link?.clicks || 1 },
-    clickHistory: [{ date: new Date().toISOString().split('T')[0], clicks: link?.clicks || 1 }]
+    referrers: {},
+    devices: {},
+    countries: {},
+    clickHistory: []
   };
 
   let totalClicks = link?.clicks || 0;
@@ -138,7 +100,7 @@ export default function AnalyticsModal({ link, onClose, onRefreshData, isWorkspa
     const rows = [
       ['Category', 'Key', 'Clicks', 'Share'],
       ...referrers.map(([ref, count]) => ['Referrer', ref, count, `${Math.round((count / (totalClicks || 1)) * 100)}%`]),
-      ...countries.map(([c, count]) => ['Country', COUNTRY_FLAGS[c]?.name || c, count, `${Math.round((count / (totalClicks || 1)) * 100)}%`]),
+      ...countries.map(([c, count]) => ['Country', COUNTRY_NAMES[c] || c, count, `${Math.round((count / (totalClicks || 1)) * 100)}%`]),
       ...devices.map(([d, count]) => ['Device', d, count, `${Math.round((count / (totalClicks || 1)) * 100)}%`]),
       ...history.map(h => ['Timeline', h.date, h.clicks, ''])
     ];
@@ -146,7 +108,7 @@ export default function AnalyticsModal({ link, onClose, onRefreshData, isWorkspa
     const encodedUri = encodeURI(csvContent);
     const linkEl = document.createElement('a');
     linkEl.setAttribute('href', encodedUri);
-    linkEl.setAttribute('download', `kissurl_analytics_${link?.slug || 'workspace'}_${new Date().toISOString().split('T')[0]}.csv`);
+    linkEl.setAttribute('download', `caturl_analytics_${link?.slug || 'workspace'}_${new Date().toISOString().split('T')[0]}.csv`);
     document.body.appendChild(linkEl);
     linkEl.click();
     document.body.removeChild(linkEl);
@@ -164,7 +126,7 @@ export default function AnalyticsModal({ link, onClose, onRefreshData, isWorkspa
     }, null, 2));
     const linkEl = document.createElement('a');
     linkEl.setAttribute('href', dataStr);
-    linkEl.setAttribute('download', `kissurl_analytics_${link?.slug || 'workspace'}.json`);
+    linkEl.setAttribute('download', `caturl_analytics_${link?.slug || 'workspace'}.json`);
     document.body.appendChild(linkEl);
     linkEl.click();
     document.body.removeChild(linkEl);
@@ -357,16 +319,9 @@ export default function AnalyticsModal({ link, onClose, onRefreshData, isWorkspa
             </div>
 
             <div style={{ backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-default)', borderRadius: 'var(--radius-md)', padding: '0.75rem 0.9rem' }}>
-              <div style={{ fontSize: '0.725rem', color: 'var(--text-muted)', fontWeight: '500' }}>Estimated Unique</div>
-              <div className="tabular-nums" style={{ fontSize: '1.4rem', fontWeight: '800', color: 'var(--text-primary)', marginTop: '0.1rem' }}>
-                {Math.round(totalClicks * 0.84).toLocaleString()}
-              </div>
-            </div>
-
-            <div style={{ backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-default)', borderRadius: 'var(--radius-md)', padding: '0.75rem 0.9rem' }}>
               <div style={{ fontSize: '0.725rem', color: 'var(--text-muted)', fontWeight: '500' }}>Top Source</div>
               <div style={{ fontSize: '0.95rem', fontWeight: '700', color: 'var(--text-primary)', marginTop: '0.25rem', textTransform: 'capitalize', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {referrers[0] ? referrers[0][0] : 'Direct'}
+                {referrers[0] ? referrers[0][0] : 'No data'}
               </div>
             </div>
 
@@ -374,7 +329,7 @@ export default function AnalyticsModal({ link, onClose, onRefreshData, isWorkspa
               <div style={{ fontSize: '0.725rem', color: 'var(--text-muted)', fontWeight: '500' }}>Top Location</div>
               <div style={{ fontSize: '0.95rem', fontWeight: '700', color: 'var(--text-primary)', marginTop: '0.25rem', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
                 <Globe size={14} style={{ color: 'var(--primary-bg)' }} />
-                <span>{countries[0] ? `${COUNTRY_NAMES[countries[0][0]] || countries[0][0]} (${countries[0][0]})` : 'United States (US)'}</span>
+                <span>{countries[0] ? `${COUNTRY_NAMES[countries[0][0]] || countries[0][0]} (${countries[0][0]})` : 'No data'}</span>
               </div>
             </div>
           </div>
@@ -438,38 +393,16 @@ export default function AnalyticsModal({ link, onClose, onRefreshData, isWorkspa
                   </div>
                 </div>
 
-                {/* Real-time Ticker */}
+                {/* Live events are not currently stored as a stream. */}
                 <div style={{ backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-default)', borderRadius: 'var(--radius-md)', padding: '1rem' }}>
                   <div style={{ fontSize: '0.8rem', fontWeight: '600', color: 'var(--text-primary)', marginBottom: '0.75rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                      <Activity size={13} color="#10b981" /> Live Traffic Stream
+                      <Activity size={13} color="var(--text-muted)" /> Live Traffic
                     </span>
-                    <span className="status-dot" style={{ width: '6px', height: '6px', backgroundColor: '#10b981' }} />
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-                    {liveClicks.map((c) => (
-                      <div 
-                        key={c.id} 
-                        style={{ 
-                          display: 'flex', 
-                          alignItems: 'center', 
-                          justifyContent: 'space-between', 
-                          padding: '0.35rem 0.5rem', 
-                          borderRadius: 'var(--radius-xs)', 
-                          backgroundColor: 'var(--bg-surface)', 
-                          border: '1px solid var(--border-subtle)',
-                          fontSize: '0.75rem'
-                        }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                          <span className="badge" style={{ fontSize: '0.65rem', padding: '1px 5px', fontFamily: 'var(--font-mono)' }}>{c.country || 'US'}</span>
-                          <span style={{ fontWeight: '500', color: 'var(--text-primary)' }}>{c.referrer}</span>
-                          <span style={{ color: 'var(--text-muted)', fontSize: '0.7rem' }}>({c.device})</span>
-                        </div>
-                        <span style={{ color: 'var(--text-muted)', fontSize: '0.7rem' }}>{c.time}</span>
-                      </div>
-                    ))}
-                  </div>
+                  <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                    A live event stream is not available yet. Counts above reflect recorded clicks only.
+                  </p>
                 </div>
               </div>
             </div>
@@ -480,7 +413,7 @@ export default function AnalyticsModal({ link, onClose, onRefreshData, isWorkspa
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               <div style={{ padding: '0.75rem 1rem', backgroundColor: 'var(--bg-subtle)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '0.785rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
                 <Activity size={14} style={{ color: 'var(--primary-bg)', flexShrink: 0 }} />
-                <span><strong>Audience Peak Engagement Heatmap:</strong> Analyzes 168 hourly time slots across the week. Darker squares indicate high-density engagement windows.</span>
+                <span><strong>Hourly activity:</strong> Hour-of-day click data is not currently collected, so this heatmap is unavailable.</span>
               </div>
 
               <div style={{
@@ -501,48 +434,15 @@ export default function AnalyticsModal({ link, onClose, onRefreshData, isWorkspa
                     ))}
                   </div>
 
-                  {/* 7 Days Matrix */}
-                  {DAYS.map((day, dIdx) => (
-                    <div key={day} style={{ display: 'grid', gridTemplateColumns: '45px repeat(24, 1fr)', gap: '2px', marginBottom: '2px', alignItems: 'center' }}>
-                      <div style={{ fontSize: '0.725rem', fontWeight: '500', color: 'var(--text-muted)' }}>
-                        {day}
-                      </div>
-                      {Array.from({ length: 24 }).map((_, hIdx) => {
-                        // Heuristic intensity calculation for realistic heatmap peaks
-                        const isPeak = (hIdx >= 13 && hIdx <= 18) && (dIdx >= 1 && dIdx <= 4);
-                        const isMid = (hIdx >= 9 && hIdx <= 21);
-                        const weight = isPeak ? 0.85 + ((hIdx * 7 + dIdx * 11) % 15) / 100 : (isMid ? 0.4 + ((hIdx * 3 + dIdx * 5) % 30) / 100 : 0.08);
-                        const simulatedClicks = Math.round(weight * (totalClicks / 20 || 12));
-
-                        return (
-                          <div
-                            key={hIdx}
-                            onMouseEnter={() => setHoveredHour({ day, hour: hIdx, clicks: simulatedClicks })}
-                            onMouseLeave={() => setHoveredHour(null)}
-                            style={{
-                              height: '16px',
-                              borderRadius: '2px',
-                              backgroundColor: `rgba(9, 9, 11, ${Math.max(0.06, weight)})`,
-                              cursor: 'pointer',
-                              transition: 'transform 0.1s ease',
-                            }}
-                          />
-                        );
-                      })}
-                    </div>
-                  ))}
+                  <p style={{ color: 'var(--text-muted)', textAlign: 'center', padding: '2rem 0' }}>
+                    No hourly click data is available.
+                  </p>
                 </div>
               </div>
 
               {/* Heatmap Tooltip readout */}
               <div style={{ minHeight: '24px', fontSize: '0.8rem', color: 'var(--text-secondary)', textAlign: 'center' }}>
-                {hoveredHour ? (
-                  <span>
-                    <strong>{hoveredHour.day} at {hoveredHour.hour}:00 UTC</strong>: {hoveredHour.clicks} clicks recorded
-                  </span>
-                ) : (
-                  <span style={{ color: 'var(--text-dim)' }}>Hover over any hourly square to inspect exact click density.</span>
-                )}
+                <span style={{ color: 'var(--text-dim)' }}>No hourly click breakdown is available yet.</span>
               </div>
             </div>
           )}
@@ -655,82 +555,8 @@ export default function AnalyticsModal({ link, onClose, onRefreshData, isWorkspa
 
           {/* 6. TAB CONTENT: UTM CAMPAIGNS ATTRIBUTION */}
           {activeTab === 'utm' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem' }}>
-                {/* UTM Sources */}
-                <div style={{ backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-default)', borderRadius: 'var(--radius-md)', padding: '1rem' }}>
-                  <div style={{ fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                    <Tag size={13} className="text-primary" /> Top utm_source Channels
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                    {[
-                      { source: 'google', clicks: Math.round(totalClicks * 0.38), tag: 'Search / PPC' },
-                      { source: 'meta', clicks: Math.round(totalClicks * 0.29), tag: 'Social Ads' },
-                      { source: 'newsletter', clicks: Math.round(totalClicks * 0.18), tag: 'Email' },
-                      { source: 'linkedin', clicks: Math.round(totalClicks * 0.15), tag: 'B2B Promo' }
-                    ].map(item => (
-                      <div key={item.source} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.8rem', padding: '0.4rem 0.5rem', backgroundColor: 'var(--bg-surface)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
-                        <div>
-                          <span style={{ fontWeight: '600', color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>{item.source}</span>
-                          <span style={{ fontSize: '0.675rem', color: 'var(--text-muted)', display: 'block' }}>{item.tag}</span>
-                        </div>
-                        <span className="tabular-nums" style={{ fontWeight: '700', color: 'var(--text-secondary)' }}>
-                          {item.clicks || 1} clicks
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* UTM Mediums */}
-                <div style={{ backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-default)', borderRadius: 'var(--radius-md)', padding: '1rem' }}>
-                  <div style={{ fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.75rem' }}>
-                    Campaign Mediums (utm_medium)
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                    {[
-                      { medium: 'cpc', pct: '38%', label: 'Paid Search' },
-                      { medium: 'social_paid', pct: '29%', label: 'Paid Social' },
-                      { medium: 'email', pct: '18%', label: 'Direct Newsletter' },
-                      { medium: 'sponsored', pct: '15%', label: 'Sponsored Partner' }
-                    ].map(item => (
-                      <div key={item.medium} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.8rem', padding: '0.4rem 0.5rem', backgroundColor: 'var(--bg-surface)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
-                        <div>
-                          <span style={{ fontWeight: '600', color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>{item.medium}</span>
-                          <span style={{ fontSize: '0.675rem', color: 'var(--text-muted)', display: 'block' }}>{item.label}</span>
-                        </div>
-                        <span className="tabular-nums" style={{ fontWeight: '700', color: 'var(--text-primary)' }}>
-                          {item.pct}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Top UTM Campaigns */}
-                <div style={{ backgroundColor: 'var(--bg-subtle)', border: '1px solid var(--border-default)', borderRadius: 'var(--radius-md)', padding: '1rem' }}>
-                  <div style={{ fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-primary)', marginBottom: '0.75rem' }}>
-                    Active Campaigns (utm_campaign)
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                    {[
-                      { campaign: 'launch_2026', status: 'Active', ctr: '4.8%' },
-                      { campaign: 'summer_growth', status: 'Active', ctr: '3.9%' },
-                      { campaign: 'weekly_digest', status: 'Recurring', ctr: '6.2%' }
-                    ].map(item => (
-                      <div key={item.campaign} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.8rem', padding: '0.4rem 0.5rem', backgroundColor: 'var(--bg-surface)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
-                        <div>
-                          <span style={{ fontWeight: '600', color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>{item.campaign}</span>
-                          <span style={{ fontSize: '0.675rem', color: 'var(--primary-bg)', display: 'block' }}>{item.status}</span>
-                        </div>
-                        <span className="tabular-nums" style={{ fontWeight: '700', color: 'var(--text-secondary)' }}>
-                          {item.ctr} CTR
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
+            <div style={{ padding: '1rem', color: 'var(--text-muted)' }}>
+              UTM attribution is not currently recorded. This section will show results after campaign parameters are captured by the analytics service.
             </div>
           )}
         </div>
@@ -738,7 +564,7 @@ export default function AnalyticsModal({ link, onClose, onRefreshData, isWorkspa
         {/* Footer */}
         <div className="modal-footer" style={{ justifyContent: 'space-between' }}>
           <span style={{ fontSize: '0.775rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-            <Check size={13} style={{ color: '#10b981' }} /> Real-time GDPR-compliant heuristic analytics
+            <Check size={13} style={{ color: 'var(--success-text)' }} /> Click totals reflect recorded events
           </span>
           <div style={{ display: 'flex', gap: '0.45rem' }}>
             {onRefreshData && (

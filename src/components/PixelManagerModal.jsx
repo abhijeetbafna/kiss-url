@@ -33,7 +33,7 @@ const PIXEL_PRESETS = [
     iconColor: '#3b82f6',
     field: 'metaPixelId',
     placeholder: 'e.g. 123456789012345',
-    description: 'Tracks pageviews, custom conversions, and builds custom audiences on Facebook & Instagram.'
+    description: 'Stores a Meta Pixel ID for reference. CatURL does not currently inject this pixel.'
   },
   {
     id: 'ga4',
@@ -42,7 +42,7 @@ const PIXEL_PRESETS = [
     iconColor: '#f59e0b',
     field: 'gaMeasurementId',
     placeholder: 'e.g. G-ABC123XYZ or GTM-XXXXXX',
-    description: 'Sends real-time measurement events and UTM campaign attribution to GA4.'
+    description: 'Stores a GA4 measurement ID for reference. CatURL does not currently send events.'
   },
   {
     id: 'tiktok',
@@ -51,7 +51,7 @@ const PIXEL_PRESETS = [
     iconColor: '#ec4899',
     field: 'tiktokPixelId',
     placeholder: 'e.g. C5L90G3Q6XXXXX',
-    description: 'Optimizes TikTok ad delivery and measures visitor engagement across campaigns.'
+    description: 'Stores a TikTok Pixel ID for reference. CatURL does not currently inject this pixel.'
   },
   {
     id: 'linkedin',
@@ -60,7 +60,7 @@ const PIXEL_PRESETS = [
     iconColor: '#0ea5e9',
     field: 'linkedinPartnerId',
     placeholder: 'e.g. 9876543',
-    description: 'Enables B2B website demographics and conversion tracking on LinkedIn.'
+    description: 'Stores a LinkedIn Partner ID for reference. CatURL does not currently inject this tag.'
   },
   {
     id: 'twitter',
@@ -69,7 +69,7 @@ const PIXEL_PRESETS = [
     iconColor: '#a855f7',
     field: 'twitterPixelId',
     placeholder: 'e.g. o7x9a',
-    description: 'Tracks conversions and tailors audience segments on X Ads Manager.'
+    description: 'Stores an X Pixel ID for reference. CatURL does not currently inject this pixel.'
   },
   {
     id: 'pinterest',
@@ -78,7 +78,7 @@ const PIXEL_PRESETS = [
     iconColor: '#ef4444',
     field: 'pinterestTagId',
     placeholder: 'e.g. 2612345678901',
-    description: 'Tracks conversions and builds high-intent audiences on Pinterest.'
+    description: 'Stores a Pinterest Tag ID for reference. CatURL does not currently inject this tag.'
   }
 ];
 
@@ -124,48 +124,48 @@ export default function PixelManagerModal({ isOpen, onClose }) {
     const logs = [];
     const timestamp = new Date().toLocaleTimeString();
 
-    logs.push(`[${timestamp}] [INIT] Initializing KissURL Pixel Dispatcher for event: "${simulatedEvent}"`);
+    logs.push(`[${timestamp}] [SIMULATION] CatURL preview for event: "${simulatedEvent}"`);
 
     let activeCount = 0;
     if (settings.metaPixelId?.trim()) {
       activeCount++;
-      logs.push(`[${timestamp}] [META] fbq('track', '${simulatedEvent}') fired (ID: ${settings.metaPixelId})`);
+      logs.push(`[${timestamp}] [SIMULATION] Meta event would use ID ${settings.metaPixelId}; nothing was sent.`);
     }
 
     if (settings.gaMeasurementId?.trim()) {
       activeCount++;
-      logs.push(`[${timestamp}] [GA4] gtag('event', '${simulatedEvent}') fired (ID: ${settings.gaMeasurementId})`);
+      logs.push(`[${timestamp}] [SIMULATION] GA4 event would use ID ${settings.gaMeasurementId}; nothing was sent.`);
     }
 
     if (settings.tiktokPixelId?.trim()) {
       activeCount++;
-      logs.push(`[${timestamp}] [TIKTOK] ttq.track('${simulatedEvent}') (ID: ${settings.tiktokPixelId})`);
+      logs.push(`[${timestamp}] [SIMULATION] TikTok event would use ID ${settings.tiktokPixelId}; nothing was sent.`);
     }
 
     if (settings.linkedinPartnerId?.trim()) {
       activeCount++;
-      logs.push(`[${timestamp}] [LINKEDIN] lintrk('track', { conversion_id: '${simulatedEvent}' }) (ID: ${settings.linkedinPartnerId})`);
+      logs.push(`[${timestamp}] [SIMULATION] LinkedIn event would use ID ${settings.linkedinPartnerId}; nothing was sent.`);
     }
 
     if (settings.twitterPixelId?.trim()) {
       activeCount++;
-      logs.push(`[${timestamp}] [X/TWITTER] twq('event', '${simulatedEvent}') (ID: ${settings.twitterPixelId})`);
+      logs.push(`[${timestamp}] [SIMULATION] X event would use ID ${settings.twitterPixelId}; nothing was sent.`);
     }
 
     if (settings.pinterestTagId?.trim()) {
       activeCount++;
-      logs.push(`[${timestamp}] [PINTEREST] pintrk('track', '${simulatedEvent}') (ID: ${settings.pinterestTagId})`);
+      logs.push(`[${timestamp}] [SIMULATION] Pinterest event would use ID ${settings.pinterestTagId}; nothing was sent.`);
     }
 
     if (settings.customHeadScript?.trim()) {
       activeCount++;
-      logs.push(`[${timestamp}] [CUSTOM] Head Script injected into DOM context.`);
+      logs.push(`[${timestamp}] [SIMULATION] Custom script is saved but not injected.`);
     }
 
     if (activeCount === 0) {
-      logs.push(`[${timestamp}] [WARN] No active pixels configured. Enter a Pixel ID in Tracking Pixels tab to begin.`);
+      logs.push(`[${timestamp}] [INFO] No pixel IDs are configured.`);
     } else {
-      logs.push(`[${timestamp}] [SUCCESS] Fired ${activeCount} tracking tags successfully.`);
+      logs.push(`[${timestamp}] [SIMULATION] Previewed ${activeCount} configured trackers; nothing was sent.`);
     }
 
     setSimulatorLogs(logs);
@@ -186,11 +186,11 @@ export default function PixelManagerModal({ isOpen, onClose }) {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
               <h2 style={{ fontSize: '1.15rem', fontWeight: '700', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                <Target size={18} /> Retargeting Pixels & Tracking Tags
+                <Target size={18} /> Tracking ID Configuration
               </h2>
             </div>
             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.15rem' }}>
-              Manage ad retargeting pixels and conversion tags across all workspace links.
+              Save tracking IDs for reference. Pixel injection and event delivery are not implemented.
             </p>
           </div>
           <button onClick={onClose} className="btn-icon" aria-label="Close modal">
@@ -243,7 +243,7 @@ export default function PixelManagerModal({ isOpen, onClose }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               <div style={{ padding: '0.75rem 1rem', backgroundColor: 'var(--bg-subtle)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '0.775rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
                 <Info size={14} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
-                <span><strong>Global Workspace Defaults:</strong> Pixels configured here will automatically be injected into all shortened links in this workspace, enabling instant retargeting on ad platforms.</span>
+                <span><strong>Configuration only:</strong> IDs saved here are not injected into short links and do not send events.</span>
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
@@ -340,7 +340,7 @@ export default function PixelManagerModal({ isOpen, onClose }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               <div style={{ padding: '0.75rem 1rem', backgroundColor: 'var(--bg-subtle)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)', fontSize: '0.775rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
                 <Activity size={14} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
-                <span><strong>Live Tag Dispatcher:</strong> Simulate how tracking tags and retargeting pixels fire when a visitor visits your short links.</span>
+                <span><strong>Preview simulation:</strong> This panel does not load pixels or send network requests.</span>
               </div>
 
               <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
@@ -376,7 +376,7 @@ export default function PixelManagerModal({ isOpen, onClose }) {
                   <span>{simulatorLogs.length} events logged</span>
                 </div>
                 {simulatorLogs.map((log, i) => (
-                  <div key={i} style={{ marginBottom: '0.35rem', lineHeight: 1.4, color: log.includes('[SUCCESS]') || log.includes('fired') ? '#34d399' : (log.includes('[WARN]') ? '#fbbf24' : '#e4e4e7') }}>
+                  <div key={i} style={{ marginBottom: '0.35rem', lineHeight: 1.4, color: log.includes('[SUCCESS]') ? '#34d399' : (log.includes('[WARN]') ? '#fbbf24' : '#e4e4e7') }}>
                     {log}
                   </div>
                 ))}

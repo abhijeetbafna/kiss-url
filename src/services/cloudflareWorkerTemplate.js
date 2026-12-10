@@ -1,13 +1,12 @@
-// Cloudflare Worker Script Template (100% Free Edge Redirect & Analytics)
+// Cloudflare Worker Script Template
 // Free Tier: 100,000 requests/day, sub-15ms edge redirects globally
 
 export const CLOUDFLARE_WORKER_CODE = `/**
- * KissURL Global Edge Redirector (Cloudflare Worker)
- * 100% Free Tier (100,000 requests/day, 0ms cold starts)
+ * CatURL Global Edge Redirector (Cloudflare Worker)
  * 
  * Instructions:
  * 1. Create a free Cloudflare account at https://dash.cloudflare.com
- * 2. Create a KV Namespace named 'KISSURL_KV'
+ * 2. Create a KV Namespace named 'CATURL_KV'
  * 3. Deploy this Worker to your custom domain or *.workers.dev subdomain!
  */
 
@@ -22,9 +21,9 @@ export default {
     }
 
     // 2. Fetch link configuration from Cloudflare KV (Edge Cached)
-    const rawLinkData = await env.KISSURL_KV.get(slug);
+    const rawLinkData = await env.CATURL_KV.get(slug);
     if (!rawLinkData) {
-      return new Response('404 - KissURL Short Link Not Found', {
+      return new Response('404 - CatURL Short Link Not Found', {
         status: 404,
         headers: { 'content-type': 'text/html; charset=utf-8' }
       });
@@ -63,7 +62,7 @@ export default {
 <html>
 <head>
   <meta charset="utf-8">
-  <title>\${link.socialOg.title || link.title || 'KissURL'}</title>
+  <title>\${link.socialOg.title || link.title || 'CatURL'}</title>
   <meta property="og:title" content="\${link.socialOg.title || link.title || ''}">
   <meta property="og:description" content="\${link.socialOg.description || ''}">
   <meta property="og:image" content="\${link.socialOg.imageUrl || ''}">

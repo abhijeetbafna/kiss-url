@@ -36,7 +36,7 @@ const MANUAL_SECTIONS = [
     summary: 'Turn long URLs into branded, memorable, high-converting short links.',
     howItWorks: [
       'Enter any valid destination URL (e.g., https://yourbrand.com/special-product-launch).',
-      'Choose a domain (default kiss.url or your custom CNAME domain).',
+      'Use the current CatURL host or a custom domain configured for your deployment.',
       'Set a memorable alias (e.g., /launch-2026) or click the dice icon for an auto-generated high-CTR slug.',
       'Add organizational tags (e.g., promo, q3, campaign) for instant dashboard filtering.'
     ],
@@ -44,7 +44,7 @@ const MANUAL_SECTIONS = [
     example: {
       title: 'Working Example: Product Launch',
       inputUrl: 'https://acme-analytics.io/enterprise/product-suite-v2?ref=press_release',
-      shortUrl: 'https://kiss.url/acme-launch-26',
+      shortUrl: 'https://caturl.example/acme-launch-26',
       tags: ['enterprise', 'launch', 'q3-press'],
       actionLabel: 'Preview Shortening Flow'
     }
@@ -85,7 +85,7 @@ const MANUAL_SECTIONS = [
       'utm_term & utm_content: Keyword targeting and specific ad creative variations.',
       '1-Click Presets: Instantly load pre-configured parameters for Google PPC, Meta Ads, and Email Newsletters.'
     ],
-    proTip: 'KissURL automatically URL-encodes your UTM query parameters and updates the live analytics attribution matrix when visitors click!',
+    proTip: 'UTM query parameters are preserved on the destination. Campaign attribution reporting is not available yet.',
     example: {
       title: 'Working Example: Meta Ad Campaign URL',
       generatedUrl: 'https://mybrand.com/pricing?utm_source=meta&utm_medium=social_paid&utm_campaign=q3_growth&utm_content=video_ad_b',
@@ -94,17 +94,17 @@ const MANUAL_SECTIONS = [
   },
   {
     id: 'retargeting-pixels',
-    title: '4. Retargeting Pixels & Tracking Tag Manager',
+    title: '4. Tracking ID Configuration',
     icon: Target,
     badge: 'Audience Builder',
-    summary: 'Fire Meta, GA4, TikTok, LinkedIn, and custom tracking pixels when visitors click your short links.',
+    summary: 'Save tracking IDs and optional scripts for reference. CatURL does not currently inject them or send tracking events.',
     howItWorks: [
-      'Open Tools > Retargeting Pixels to configure workspace-level tracking tags.',
+      'Open Tools > Tracking IDs to configure workspace-level values.',
       'Enter your Meta Pixel ID, Google Tag Manager / GA4 Measurement ID, TikTok Pixel ID, or LinkedIn Partner ID.',
-      'Inject Custom Scripts for advanced tools like Hotjar, Segment, or Plausible.',
-      'When any link in your workspace is clicked, the tag firing simulator triggers and registers the PageView event for retargeting audiences.'
+      'Custom scripts can be stored but are not executed or injected.',
+      'The built-in simulator only previews configuration and does not send network requests.'
     ],
-    proTip: 'Retarget visitors who clicked your link on social media even if the final destination belongs to an external website (like an Amazon product page or Substack post)!',
+    proTip: 'Tracker integration is not implemented yet; values entered here do not affect link visits.',
     example: {
       title: 'Working Example: Pixel Config Payload',
       pixels: {
@@ -126,7 +126,7 @@ const MANUAL_SECTIONS = [
       'Open Tools > Webhooks & Automations from the navigation bar.',
       'Pick a preset (Slack Incoming Webhook, Discord Webhook, Zapier, or Custom POST URL).',
       'Choose trigger events: Every Click (Live), Click Milestones (100th, 1,000th clicks), or 404 Health Alerts.',
-      'Each webhook payload includes SHA-256 HMAC signature verification via the X-KissURL-Signature header.'
+      'Webhook payloads are sent as JSON. Configure a signing secret with your receiver; delivery signatures are not currently implemented.'
     ],
     proTip: 'Click "Test Ping" next to any webhook to dispatch a real test payload and inspect the HTTP response code and JSON body right in the app.',
     example: {
@@ -142,20 +142,20 @@ const MANUAL_SECTIONS = [
   },
   {
     id: 'safety-auditor',
-    title: '6. Link Safety Auditor & Threat Scanner',
+    title: '6. Basic Link Checks',
     icon: ShieldCheck,
     badge: 'Security & Trust',
-    summary: 'Evaluate link safety, phishing probability, and destination reputation before sharing.',
+    summary: 'Check URL structure and HTTPS usage. This is not a reputation, malware, or phishing scan.',
     howItWorks: [
       'Click Tools > URL Safety Auditor in the navigation bar.',
-      'The scanner runs heuristic inspections across SSL encryption, suspicious TLDs, domain age, canonical structure, and known blocklists.',
-      'Outputs a 0-100 Trust Score with clean breakdown: Clean / Verified (90-100), Moderate Risk (60-89), or Critical Threat (<60).'
+      'The checker reviews URL structure and transport settings only.',
+      'Its score is a basic heuristic and does not indicate that a destination is safe.'
     ],
     proTip: 'Protect your brand reputation by verifying shortened links created by external team members before sharing them in public campaigns.',
     example: {
       title: 'Working Example: Security Audit Report',
-      score: '98 / 100 — High Trust',
-      checks: ['HTTPS Encryption Valid', 'No Malware Blacklist Flag', 'Valid TLS Certificate', 'Canonical Host Match'],
+      score: 'Example score only',
+      checks: ['URL structure', 'HTTPS usage'],
       actionLabel: 'Run Sample Scan'
     }
   },
@@ -167,7 +167,7 @@ const MANUAL_SECTIONS = [
     summary: 'Build customized link-in-bio landing pages with blocks, avatars, social icons, and newsletter capture.',
     howItWorks: [
       'Click Tools > Bio Link Tree Studio to launch the visual studio.',
-      'Choose a unique handle (e.g., kiss.url/bio/alex).',
+      'Choose a unique handle for your CatURL-hosted bio page.',
       'Add multi-format blocks: clickable buttons, text highlights, social media icons, and email subscription forms.',
       'Choose between sleek Dark, Minimalist, Glassmorphism, and Cyber Neon themes.'
     ],
@@ -219,21 +219,19 @@ const MANUAL_SECTIONS = [
   },
   {
     id: 'analytics-suite',
-    title: '10. Executive Analytics & 168h Matrix Heatmap',
+    title: '10. Click Analytics',
     icon: BarChart3,
     badge: 'Deep Intelligence',
-    summary: 'Real-time velocity timeline, peak hourly heatmap, country geo-distribution, and executive PDF reports.',
+    summary: 'Recorded click totals and available referrer/device data. Hourly activity and UTM attribution are not collected.',
     howItWorks: [
-      'Timeline Velocity: Tracks hourly and daily click trends to measure campaign momentum.',
-      '168-Hour Matrix Heatmap: 7-day x 24-hour matrix showing exact peak traffic hours.',
-      'Geo-Distribution: Country-by-country breakdown with interactive flag badges and percentages.',
-      'OS & Devices SVG Donut: Breakdown of mobile vs desktop (iOS, Android, macOS, Windows).',
-      'Executive Export: One-click export to print-ready PDF, raw CSV dump, or JSON data feed.'
+      'The timeline shows daily counts when click-history data is available.',
+      'Hourly activity and campaign attribution are not currently recorded.',
+      'Exports include the click and breakdown data available for the selected scope.'
     ],
     proTip: 'Toggle between "Link View" and "All Workspace" in the Analytics modal to analyze a single campaign or your entire business link portfolio!',
     example: {
       title: 'Working Example: Executive Analytics',
-      metrics: 'Total Clicks: 1,420 • Peak Hour: Tue 14:00 • Top Geo: US (44%)',
+      metrics: 'Sample layout only; figures are not live analytics.',
       actionLabel: 'Open Analytics Suite'
     }
   }
@@ -310,7 +308,7 @@ export default function UserManualModal({ isOpen, onClose, onOpenCreateModal, on
             </div>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                <h2 style={{ fontSize: '1.15rem', fontWeight: '700', color: 'var(--text-primary)' }}>KissURL Interactive User Manual</h2>
+                <h2 style={{ fontSize: '1.15rem', fontWeight: '700', color: 'var(--text-primary)' }}>CatURL User Guide</h2>
                 <span className="badge" style={{ borderColor: 'rgba(16, 185, 129, 0.3)', color: '#10b981' }}>v2.0 Complete</span>
               </div>
               <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.1rem' }}>

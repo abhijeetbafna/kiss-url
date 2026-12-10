@@ -1,7 +1,7 @@
-# KissURL Product Architecture & Requirements (PRODUCT.md)
+# CatURL Product Architecture & Requirements (PRODUCT.md)
 
 ## 1. Product Purpose & Philosophy
-KissURL is a modern, high-performance link intelligence and URL shortening platform. It is engineered around a clear contextual information architecture:
+CatURL is a link management and URL shortening application. It is organized around a clear contextual information architecture:
 
 > **Right Feature + Right Information + Right Moment.**
 
@@ -14,7 +14,7 @@ KissURL is a modern, high-performance link intelligence and URL shortening platf
 
 ```mermaid
 graph TD
-    App[KissURL Web Application]
+    App[CatURL Web Application]
     App --> Nav[1. Global Sticky Navigation]
     App --> Hero[2. Primary Hero Shortener: Input -> Validate -> Shorten -> Prominent Result Card]
     App --> Demos[3. Interactive Capabilities Demos: Social Card, Device Routing, Vector QR, Edge Speed]

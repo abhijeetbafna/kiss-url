@@ -204,7 +204,7 @@ class PersistentDB {
     creatorId,
     targetUrl,
     slug,
-    domain = 'kiss.url',
+    domain = '',
     title = '',
     tags = [],
     socialOg = { enabled: false },
@@ -436,8 +436,8 @@ class PersistentDB {
       id: 'dom_' + Date.now(),
       workspaceId,
       domain: clean,
-      targetHost: 'cname.kissurl.dev',
-      status: 'active',
+      targetHost: process.env.CUSTOM_DOMAIN_TARGET || null,
+      status: 'pending',
       createdAt: new Date().toISOString()
     };
     this.db.custom_domains.push(newDomain);
@@ -460,9 +460,9 @@ class PersistentDB {
       workspaceId,
       customTitle: 'Link Not Found or Inactive',
       customMessage: 'The link you are looking for has been moved, deleted, or is temporarily offline.',
-      brandName: 'KissURL',
+      brandName: 'CatURL',
       logoIcon: 'zap',
-      supportUrl: 'https://kiss.url/support'
+      supportUrl: ''
     };
   }
 

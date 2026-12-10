@@ -1,6 +1,6 @@
-# KissURL Design System
+# CatURL Design System
 
-KissURL uses a Mintlify-inspired visual language adapted for a link-management product: an atmospheric sky-to-cream hero, clean documentation-like surfaces, black pill CTAs, and restrained mint accents. The landing hero is expressive; link management and modal workflows remain compact and functional.
+CatURL uses a Mintlify-inspired visual language adapted for a link-management product: an atmospheric sky-to-cream hero, clean documentation-like surfaces, black pill CTAs, and restrained mint accents. The landing page keeps the shortener and link list in focus.
 
 ## Foundations
 

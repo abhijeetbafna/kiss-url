@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
 import { 
   ArrowRight, Copy, Check, ExternalLink, QrCode, 
-  Sparkles, Shield, Smartphone, AlertCircle, ChevronDown, ChevronUp, Sliders
+  Sparkles, Smartphone, AlertCircle, ChevronDown, ChevronUp, Sliders
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { buildShortUrl } from '../services/storageService';
 
 const SAMPLE_SLUGS = ['launch', 'promo', 'drop', 'access', 'newsletter', 'vip'];
 
-export default function LandingHero({ onLinkCreated, onOpenQR, onOpenSimulator, onOpenStudioModal }) {
+export default function LandingHero({ isAuthenticated, onLinkCreated, onOpenQR, onOpenSimulator, onOpenStudioModal }) {
   const [urlInput, setUrlInput] = useState('');
-  const [domain, setDomain] = useState('kiss.url');
+  const [domain, setDomain] = useState(() => window.location.host);
   const [customSlug, setCustomSlug] = useState('');
   const [showOptions, setShowOptions] = useState(false);
   
@@ -33,7 +33,7 @@ export default function LandingHero({ onLinkCreated, onOpenQR, onOpenSimulator, 
     setCustomSlug(`${word}-${num}`);
   };
 
-  const handleShortenSubmit = (e) => {
+  const handleShortenSubmit = async (e) => {
     e.preventDefault();
     const trimmedUrl = urlInput.trim();
 
@@ -59,7 +59,7 @@ export default function LandingHero({ onLinkCreated, onOpenQR, onOpenSimulator, 
     setStatus('loading');
     setErrorMessage('');
 
-    setTimeout(() => {
+    try {
       let finalSlug = customSlug.trim() || Math.random().toString(36).substring(2, 8);
       finalSlug = finalSlug.toLowerCase().replace(/[^a-z0-9-_]/g, '-');
 
@@ -89,8 +89,8 @@ export default function LandingHero({ onLinkCreated, onOpenQR, onOpenSimulator, 
         }
       };
 
-      const created = onLinkCreated(newLink);
-      setLastCreatedLink(created || newLink);
+      const created = await onLinkCreated(newLink);
+      setLastCreatedLink(created);
       setStatus('success');
 
       confetti({
@@ -98,7 +98,10 @@ export default function LandingHero({ onLinkCreated, onOpenQR, onOpenSimulator, 
         spread: 50,
         origin: { y: 0.6 }
       });
-    }, 200);
+    } catch (err) {
+      setStatus('error');
+      setErrorMessage(err.message || 'Could not create this short link.');
+    }
   };
 
   const handleCopy = () => {
@@ -212,10 +215,7 @@ export default function LandingHero({ onLinkCreated, onOpenQR, onOpenSimulator, 
                   className="input"
                   style={{ padding: '0.45rem 0.65rem', fontSize: '0.85rem', cursor: 'pointer' }}
                 >
-                  <option value="kiss.url">kiss.url</option>
-                  <option value="go.bio">go.bio</option>
-                  <option value="click.to">click.to</option>
-                  <option value="link.page">link.page</option>
+                  <option value={domain}>{domain}</option>
                 </select>
               </div>
 
@@ -322,7 +322,7 @@ export default function LandingHero({ onLinkCreated, onOpenQR, onOpenSimulator, 
                 <Check size={12} /> Ready
               </span>
               <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                Your short link is live and ready to share.
+                {isAuthenticated ? 'Your short link is ready to share.' : 'Saved in this browser; other people and devices cannot use it.'}
               </span>
             </div>
 
@@ -389,7 +389,6 @@ export default function LandingHero({ onLinkCreated, onOpenQR, onOpenSimulator, 
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--brand-green-deep)' }} /> Instant redirection</span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--brand-green-deep)' }} /> Custom social previews</span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--brand-green-deep)' }} /> Smart device routing</span>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--brand-green-deep)' }} /> 100% Free</span>
       </div>
     </section>
   );
