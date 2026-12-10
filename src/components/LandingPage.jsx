@@ -23,7 +23,7 @@ export default function LandingPage({ links, onLinkCreated }) {
       <header className="landing-nav">
         <div className="landing-nav-inner">
           <a href="/" className="landing-brand" aria-label="CatURL home">
-            <img src="/caturl-mark.svg" width="36" height="36" alt="" />
+            <img src="/caturl-mark.svg?v=2" width="36" height="36" alt="" />
             <span>CatURL</span>
           </a>
 

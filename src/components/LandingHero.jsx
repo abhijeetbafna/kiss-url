@@ -131,10 +131,10 @@ export default function LandingHero({
       <div className="mintlify-hero-kicker">LINK MANAGEMENT, MADE SIMPLE</div>
       {/* Editorial Headline */}
       <h1 style={{
-        fontSize: 'clamp(2.2rem, 4.5vw, 3.2rem)', 
-        fontWeight: '700', 
-        letterSpacing: '-0.04em', 
-        lineHeight: '1.15',
+        fontSize: 'clamp(36px, 5vw, 48px)',
+        fontWeight: '400',
+        letterSpacing: '-0.5px',
+        lineHeight: '1.16',
         color: 'var(--text-primary)', 
         marginBottom: '0.75rem' 
       }}>
@@ -361,9 +361,9 @@ export default function LandingHero({
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'flex-start', gap: '1.5rem', fontSize: '0.8rem', color: 'var(--text-muted)', flexWrap: 'wrap' }}>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--brand-green-deep)' }} /> Saved locally</span>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--brand-green-deep)' }} /> Custom aliases</span>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--brand-green-deep)' }} /> QR codes</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--accent)' }} /> Saved locally</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--accent)' }} /> Custom aliases</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--accent)' }} /> QR codes</span>
       </div>
     </section>
   );

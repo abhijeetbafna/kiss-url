@@ -35,9 +35,8 @@ export default function App() {
   const [, setActiveWsId] = useState(getActiveWorkspaceId());
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   
-  // Default to the dark control-room palette unless the user has selected a theme.
   const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('kissurl_theme') || 'dark';
+    return localStorage.getItem('kissurl_theme') || 'light';
   });
 
   // Modal states
