@@ -15,6 +15,65 @@ function LandingStat({ label, value, icon: Icon }) {
   );
 }
 
+function LandingPreview({ metrics }) {
+  const activity = metrics.weeklyActivity;
+  const maxClicks = Math.max(1, ...activity.map((day) => day.clicks));
+  const hasActivity = activity.some((day) => day.clicks > 0);
+
+  return (
+    <section className="landing-preview-section" aria-label="Workspace preview">
+      <div className="landing-preview-copy">
+        <span className="landing-section-label">A CLEAR VIEW OF YOUR LINKS</span>
+        <h2>Your workspace, at a glance.</h2>
+        <p>Manage short links and review click activity recorded in this browser. Nothing here suggests cross-device sync.</p>
+        <a href="/?view=workspace" className="landing-preview-link">
+          Explore the workspace <ArrowRight size={15} aria-hidden="true" />
+        </a>
+      </div>
+
+      <div className="landing-preview-frame">
+        <div className="landing-preview-window">
+          <div className="preview-window-header">
+            <div className="preview-window-dots" aria-hidden="true"><i /><i /><i /></div>
+            <span>Workspace overview</span>
+            <span className="preview-local-tag"><span /> On this device</span>
+          </div>
+
+          <div className="preview-metrics">
+            <div><span>Short links</span><strong>{metrics.totalLinks.toLocaleString()}</strong></div>
+            <div><span>Local clicks</span><strong>{metrics.totalClicks.toLocaleString()}</strong></div>
+          </div>
+
+          <div className="preview-activity">
+            <div className="preview-activity-heading">
+              <div>
+                <span>LOCAL ANALYTICS</span>
+                <h3>Click activity</h3>
+              </div>
+              <ChartNoAxesCombined size={18} aria-hidden="true" />
+            </div>
+            <div
+              className="preview-chart"
+              role="img"
+              aria-label={`Click activity for the last seven days${hasActivity ? '' : ': no clicks recorded'}`}
+            >
+              {activity.map((day) => (
+                <div className="preview-chart-column" key={day.date}>
+                  <span style={{ height: `${hasActivity ? Math.max(8, (day.clicks / maxClicks) * 100) : 5}%` }} />
+                </div>
+              ))}
+            </div>
+            <div className="preview-chart-labels" aria-hidden="true">
+              {activity.map((day) => <span key={day.date}>{day.label}</span>)}
+            </div>
+            {!hasActivity && <p className="preview-chart-empty">New clicks recorded on this device appear here.</p>}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function LandingPage({ links, onLinkCreated }) {
   const metrics = getDashboardMetrics(links);
 
@@ -23,7 +82,7 @@ export default function LandingPage({ links, onLinkCreated }) {
       <header className="landing-nav">
         <div className="landing-nav-inner">
           <a href="/" className="landing-brand" aria-label="CatURL home">
-            <img src="/caturl-mark.svg?v=2" width="36" height="36" alt="" />
+            <img src="/caturl-mark.svg?v=4" width="36" height="36" alt="" />
             <span>CatURL</span>
           </a>
 
@@ -67,6 +126,8 @@ export default function LandingPage({ links, onLinkCreated }) {
             <LandingStat label="Automatic sync" value="Off" icon={ShieldCheck} />
           </div>
         </section>
+
+        <LandingPreview metrics={metrics} />
 
         <section className="landing-features-section" id="features">
           <div className="landing-section-heading">

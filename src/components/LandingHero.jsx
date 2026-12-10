@@ -132,9 +132,9 @@ export default function LandingHero({
       {/* Editorial Headline */}
       <h1 style={{
         fontSize: 'clamp(36px, 5vw, 48px)',
-        fontWeight: '400',
-        letterSpacing: '-0.5px',
-        lineHeight: '1.16',
+        fontWeight: '600',
+        letterSpacing: '-0.04em',
+        lineHeight: '1.1',
         color: 'var(--text-primary)', 
         marginBottom: '0.75rem' 
       }}>

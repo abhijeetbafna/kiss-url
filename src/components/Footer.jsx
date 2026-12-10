@@ -49,7 +49,7 @@ export default function Footer({
       <div className="footer-columns">
         <section className="footer-brand">
           <a href="/" className="footer-wordmark" aria-label="CatURL home">
-            <img src="/caturl-mark.svg?v=2" width="30" height="30" alt="" />
+            <img src="/caturl-mark.svg?v=4" width="30" height="30" alt="" />
             <span>CatURL</span>
           </a>
           <p>Simple links, organized in one place.</p>
