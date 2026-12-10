@@ -44,10 +44,10 @@ export default function SafetyAuditModal({ isOpen, onClose, initialUrl = '' }) {
         <div className="modal-header">
           <div>
             <h2 style={{ fontSize: '1.15rem', fontWeight: '700', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-              <ShieldCheck size={18} /> Link Safety & Malware Auditor
+              <ShieldCheck size={18} />               Link safety review
             </h2>
             <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              Basic URL format and HTTPS checks. This is not a malware or phishing scanner.
+              Local URL and keyword heuristics only. No DNS, network, malware, or reputation checks are performed.
             </p>
           </div>
           <button onClick={onClose} className="btn-icon" aria-label="Close modal">
@@ -61,7 +61,7 @@ export default function SafetyAuditModal({ isOpen, onClose, initialUrl = '' }) {
             <div style={{ position: 'relative', flex: 1 }}>
               <input
                 type="text"
-                placeholder="Enter destination URL to scan (e.g. https://yourbrand.com)"
+                placeholder="Enter a destination URL (e.g. https://yourbrand.com)"
                 value={testUrl}
                 onChange={(e) => setTestUrl(e.target.value)}
                 className="input"
@@ -69,7 +69,7 @@ export default function SafetyAuditModal({ isOpen, onClose, initialUrl = '' }) {
               />
             </div>
             <button type="submit" className="btn btn-primary" style={{ padding: '0.4rem 0.85rem' }}>
-              <Search size={14} /> Scan URL
+              <Search size={14} /> Review URL
             </button>
           </form>
         </div>
@@ -119,14 +119,14 @@ export default function SafetyAuditModal({ isOpen, onClose, initialUrl = '' }) {
                 {auditResult.score}%
               </div>
               <div style={{ fontSize: '0.7rem', color: 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                Trust Rating
+                Heuristic score
               </div>
             </div>
           </div>
 
           {/* Detailed Security Checklist */}
           <div style={{ fontSize: '0.825rem', fontWeight: '600', color: 'var(--text-secondary)', marginBottom: '0.65rem', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-            Security & Threat Analysis Checklist
+            URL pattern checks
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '1.5rem' }}>
@@ -181,7 +181,7 @@ export default function SafetyAuditModal({ isOpen, onClose, initialUrl = '' }) {
         {/* Footer (Pinned) */}
         <div className="modal-footer">
           <button onClick={onClose} className="btn btn-secondary" style={{ fontSize: '0.825rem' }}>
-            Close Scanner
+          Close review
           </button>
         </div>
       </div>
