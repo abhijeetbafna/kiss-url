@@ -6,16 +6,7 @@ import {
 import confetti from 'canvas-confetti';
 import { buildShortUrl } from '../services/storageService';
 
-export default function LandingHero({
-  onLinkCreated,
-  onOpenQR,
-  onOpenSimulator,
-  onOpenStudioModal,
-  heading = <>Shorten and <span className="mintlify-accent-text">route</span> your links.</>,
-  description = 'Shorten links and track clicks in this browser. Your links stay on this device and do not sync to others.',
-  autoFocus = true,
-  showQuickActions = true
-}) {
+export default function LandingHero({ onLinkCreated, onOpenQR, onOpenSimulator, onOpenStudioModal }) {
   const [urlInput, setUrlInput] = useState('');
   const [customSlug, setCustomSlug] = useState('');
   const [showOptions, setShowOptions] = useState(false);
@@ -123,26 +114,26 @@ export default function LandingHero({
     <section 
       id="hero-section"
       className="mintlify-hero"
-      style={{
+      style={{ 
         margin: '0 auto 3.5rem', 
         textAlign: 'left'
       }}
     >
       <div className="mintlify-hero-kicker">LINK MANAGEMENT, MADE SIMPLE</div>
       {/* Editorial Headline */}
-      <h1 style={{
-        fontSize: 'clamp(36px, 5vw, 48px)',
-        fontWeight: '600',
-        letterSpacing: '-0.04em',
-        lineHeight: '1.1',
+      <h1 style={{ 
+        fontSize: 'clamp(2.2rem, 4.5vw, 3.2rem)', 
+        fontWeight: '700', 
+        letterSpacing: '-0.04em', 
+        lineHeight: '1.15',
         color: 'var(--text-primary)', 
         marginBottom: '0.75rem' 
       }}>
-        {heading}
+        Shorten and <span className="mintlify-accent-text">route</span> your links.
       </h1>
 
       {/* Subtitle */}
-      <p style={{
+      <p style={{ 
         color: 'var(--text-secondary)', 
         fontSize: '1.05rem', 
         lineHeight: '1.5', 
@@ -150,11 +141,11 @@ export default function LandingHero({
         maxWidth: '560px',
         marginInline: 'auto'
       }}>
-        {description}
+        Shorten links and track clicks in this browser. Your links stay on this device and do not sync to others.
       </p>
 
       {/* Monolithic Shortener Widget */}
-      <div className="shortener-widget" style={{
+      <div style={{ 
         backgroundColor: 'var(--bg-surface)', 
         border: '1px solid var(--border-default)', 
         borderRadius: 'var(--radius-lg)', 
@@ -180,7 +171,7 @@ export default function LandingHero({
                   className="input"
                   style={{ padding: '0.65rem 0.85rem', fontSize: '0.95rem' }}
                   disabled={status === 'loading'}
-                  autoFocus={autoFocus}
+                  autoFocus
                   aria-label="Destination URL"
                 />
               </div>
@@ -232,7 +223,7 @@ export default function LandingHero({
               </button>
 
               {showOptions && (
-                <div className="shortener-options-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginTop: '0.65rem', backgroundColor: 'var(--bg-subtle)', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginTop: '0.65rem', backgroundColor: 'var(--bg-subtle)', padding: '0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
                   <div>
                     <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.8rem', fontWeight: '500', marginBottom: '0.35rem', cursor: 'pointer' }}>
                       <input 
@@ -338,19 +329,17 @@ export default function LandingHero({
 
             {/* Quick Actions */}
             <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
-              {showQuickActions && (
-                <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
-                  <button onClick={() => onOpenQR(lastCreatedLink)} className="btn btn-secondary" style={{ fontSize: '0.8rem', padding: '0.35rem 0.65rem' }}>
-                    <QrCode size={13} /> QR Code
-                  </button>
-                  <button onClick={() => onOpenSimulator(lastCreatedLink)} className="btn btn-secondary" style={{ fontSize: '0.8rem', padding: '0.35rem 0.65rem' }}>
-                    <Smartphone size={13} /> Test Routing
-                  </button>
-                  <button onClick={() => onOpenStudioModal(lastCreatedLink)} className="btn btn-secondary" style={{ fontSize: '0.8rem', padding: '0.35rem 0.65rem' }}>
-                    <Sparkles size={13} /> Social Preview
-                  </button>
-                </div>
-              )}
+              <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
+                <button onClick={() => onOpenQR(lastCreatedLink)} className="btn btn-secondary" style={{ fontSize: '0.8rem', padding: '0.35rem 0.65rem' }}>
+                  <QrCode size={13} /> QR Code
+                </button>
+                <button onClick={() => onOpenSimulator(lastCreatedLink)} className="btn btn-secondary" style={{ fontSize: '0.8rem', padding: '0.35rem 0.65rem' }}>
+                  <Smartphone size={13} /> Test Routing
+                </button>
+                <button onClick={() => onOpenStudioModal(lastCreatedLink)} className="btn btn-secondary" style={{ fontSize: '0.8rem', padding: '0.35rem 0.65rem' }}>
+                  <Sparkles size={13} /> Social Preview
+                </button>
+              </div>
 
               <button onClick={handleReset} className="btn btn-ghost" style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                 + Shorten another link
@@ -361,9 +350,9 @@ export default function LandingHero({
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'flex-start', gap: '1.5rem', fontSize: '0.8rem', color: 'var(--text-muted)', flexWrap: 'wrap' }}>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--accent)' }} /> Saved locally</span>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--accent)' }} /> Custom aliases</span>
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--accent)' }} /> QR codes</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--brand-green-deep)' }} /> Saved locally</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--brand-green-deep)' }} /> Custom aliases</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}><Check size={12} style={{ color: 'var(--brand-green-deep)' }} /> QR codes</span>
       </div>
     </section>
   );

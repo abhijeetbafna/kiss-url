@@ -6,7 +6,6 @@ import {
   Download,
   Layers,
   Link2,
-  ShieldCheck,
   Target,
   UserRound
 } from 'lucide-react';
@@ -28,8 +27,7 @@ export default function Footer({
   onOpenBulkModal,
   onOpenWorkspaceAnalytics,
   onOpenBioStudio,
-  onOpenPixelModal,
-  onOpenBackupModal
+  onOpenPixelModal
 }) {
   return (
     <footer className="site-footer">
@@ -49,7 +47,7 @@ export default function Footer({
       <div className="footer-columns">
         <section className="footer-brand">
           <a href="/" className="footer-wordmark" aria-label="CatURL home">
-            <img src="/caturl-mark.svg?v=5" width="30" height="30" alt="" />
+            <img src="/caturl-mark.svg" width="30" height="30" alt="" />
             <span>CatURL</span>
           </a>
           <p>Simple links, organized in one place.</p>
@@ -61,7 +59,6 @@ export default function Footer({
               <Download size={13} /> Export JSON
             </button>
           </div>
-          <p className="footer-export-note">CSV and JSON exports are not encrypted.</p>
         </section>
 
         <section>
@@ -75,12 +72,11 @@ export default function Footer({
           <h3>Local tools</h3>
           <FooterLink icon={UserRound} onClick={onOpenBioStudio}>Bio pages</FooterLink>
           <FooterLink icon={Target} onClick={onOpenPixelModal}>Tracking ID settings</FooterLink>
-          <FooterLink icon={ShieldCheck} onClick={onOpenBackupModal}>Encrypted backup &amp; restore</FooterLink>
         </section>
 
         <section className="footer-storage">
           <h3>Where your data lives</h3>
-          <p>Links and click activity stay in this browser and are not synced automatically. Use an encrypted backup to move a snapshot manually.</p>
+          <p>Links and click activity are saved in this browser only. They are not uploaded or synced to other devices.</p>
         </section>
       </div>
 

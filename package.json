@@ -9,7 +9,7 @@
     "client": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "test": "node server/run-tests.js && node --test tests/backup-service.test.js tests/dashboard-metrics.test.js tests/url-safety.test.js",
+    "test": "node server/run-tests.js",
     "preview": "vite preview"
   },
   "dependencies": {

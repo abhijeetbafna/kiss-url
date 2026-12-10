@@ -133,24 +133,29 @@ export default function LinkCreatorModal({ isOpen, onClose, onLinkCreated, initi
   const [utmTerm, setUtmTerm] = useState(initialData?.utmTerm || '');
   const [utmContent, setUtmContent] = useState(initialData?.utmContent || '');
 
-  // Local URL safety heuristics only; no request is sent to the destination.
-  const [safetyReview, setSafetyReview] = useState(null);
+  // Local URL format checks only; no request is sent to the destination.
+  const [healthStatus, setHealthStatus] = useState(null);
 
   // Live Simulator sandbox states
   const [simDevice, setSimDevice] = useState('Desktop');
   const [simCountry, setSimCountry] = useState('US');
   const [simResult, setSimResult] = useState(null);
 
-  // Run local safety heuristics whenever the destination changes.
+  // Run a local URL check whenever the destination changes.
   useEffect(() => {
     if (!targetUrl || !targetUrl.includes('.')) {
-      setSafetyReview(null);
+      setHealthStatus(null);
       return;
     }
 
     const timer = setTimeout(() => {
       const localAudit = auditUrlSafety(targetUrl);
-      setSafetyReview({ status: localAudit.status, label: localAudit.label });
+      setHealthStatus({
+        isHealthy: localAudit.isSafe,
+        statusText: localAudit.isSafe ? 'Basic format checks passed' : localAudit.flaggedIssues[0] || 'Review URL',
+        isHttps: /^https:\/\//i.test(targetUrl),
+        flaggedReason: localAudit.flaggedIssues[0] || null
+      });
     }, 250);
 
     return () => clearTimeout(timer);
@@ -352,11 +357,11 @@ export default function LinkCreatorModal({ isOpen, onClose, onLinkCreated, initi
                 {initialData ? 'Edit Smart Short Link' : 'Create Smart Short Link'}
               </h2>
               <span className="badge badge-blue" style={{ fontSize: '0.65rem', padding: '1px 6px', fontWeight: '700' }}>
-                LINK OPTIONS
+                PRO ENGINE
               </span>
             </div>
             <p style={{ fontSize: '0.785rem', color: 'var(--text-muted)' }}>
-              A/B testing, device and location routing, UTM parameters, and link protection.
+              Dynamic A/B routing, device & geo targeting, UTM campaign builder, and health sentinel.
             </p>
           </div>
           <button onClick={onClose} className="btn-icon" aria-label="Close modal">
@@ -430,7 +435,7 @@ export default function LinkCreatorModal({ isOpen, onClose, onLinkCreated, initi
                   required
                 />
 
-                {/* Local heuristic review; this does not verify destination availability. */}
+                {/* Health Sentinel Status Bar */}
                 {targetUrl && (
                   <div style={{
                     display: 'flex',
@@ -444,24 +449,19 @@ export default function LinkCreatorModal({ isOpen, onClose, onLinkCreated, initi
                     fontSize: '0.75rem'
                   }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                      {safetyReview?.status === 'safe' ? (
-                        <CheckCircle2 size={13} style={{ color: '#10b981' }} />
-                      ) : safetyReview ? (
-                        <AlertTriangle size={13} style={{ color: 'var(--warning-text)' }} />
+                      <Activity size={13} style={{ color: '#10b981' }} />
+                      <span style={{ color: 'var(--text-muted)' }}>Local URL check:</span>
+                      {healthStatus?.isHealthy ? (
+                        <span className="tabular-nums" style={{ color: '#15803d', fontWeight: '600', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                          <CheckCircle2 size={12} /> {healthStatus.statusText} • {healthStatus.isHttps ? 'HTTPS' : 'HTTP'}
+                        </span>
                       ) : (
-                        <Activity size={13} style={{ color: 'var(--text-muted)' }} />
+                        <span style={{ color: 'var(--warning-text)', fontWeight: '600', display: 'inline-flex', alignItems: 'center', gap: '0.25rem' }}>
+                          <AlertTriangle size={12} /> {healthStatus?.statusText || 'Unreachable or Redirect'}
+                        </span>
                       )}
-                      <span style={{ color: 'var(--text-muted)' }}>Local safety heuristics:</span>
-                      <span className="tabular-nums" style={{
-                        color: safetyReview?.status === 'safe' ? '#15803d' : 'var(--warning-text)',
-                        fontWeight: '600'
-                      }}>
-                        {safetyReview?.status === 'safe'
-                          ? 'No common warning patterns found'
-                          : safetyReview?.label || 'Reviewing URL'}
-                      </span>
                     </div>
-                    <span className="badge" style={{ fontSize: '0.65rem' }}>No network request</span>
+                    <span className="badge" style={{ fontSize: '0.65rem' }}>Local Check</span>
                   </div>
                 )}
               </div>

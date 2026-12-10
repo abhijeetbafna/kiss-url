@@ -1,11 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import Navbar from './components/Navbar';
 import LandingHero from './components/LandingHero';
-import LandingPage from './components/LandingPage';
 import LinkList from './components/LinkList';
 import Footer from './components/Footer';
-import DashboardSidebar from './components/DashboardSidebar';
-import DashboardOverview from './components/DashboardOverview';
-import { Menu, Moon, Plus, Sun } from 'lucide-react';
 import RedirectHandler from './components/RedirectHandler';
 
 import LinkCreatorModal from './components/LinkCreatorModal';
@@ -19,7 +16,6 @@ import ErrorBrandingModal from './components/ErrorBrandingModal';
 import BulkShortenerModal from './components/BulkShortenerModal';
 import PixelManagerModal from './components/PixelManagerModal';
 import UserManualModal from './components/UserManualModal';
-import BackupModal from './components/BackupModal';
 
 import { 
   getStoredLinks, 
@@ -33,8 +29,8 @@ import {
 export default function App() {
   const [links, setLinks] = useState(getStoredLinks());
   const [, setActiveWsId] = useState(getActiveWorkspaceId());
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   
+  // Theme state: default 'light'
   const [theme, setTheme] = useState(() => {
     return localStorage.getItem('kissurl_theme') || 'light';
   });
@@ -48,7 +44,6 @@ export default function App() {
   const [isBulkModalOpen, setIsBulkModalOpen] = useState(false);
   const [isSafetyModalOpen, setIsSafetyModalOpen] = useState(false);
   const [isErrorBrandingModalOpen, setIsErrorBrandingModalOpen] = useState(false);
-  const [isBackupModalOpen, setIsBackupModalOpen] = useState(false);
   const [createInitialData, setCreateInitialData] = useState(null);
   const [activeQRLink, setActiveQRLink] = useState(null);
   const [activeAnalyticsLink, setActiveAnalyticsLink] = useState(null);
@@ -57,7 +52,6 @@ export default function App() {
   // Check if current URL path is a bio page route (e.g. /bio/:handle or ?bio=:handle)
   const pathname = window.location.pathname;
   const searchParams = new URLSearchParams(window.location.search);
-  const isWorkspaceRoute = pathname === '/' && searchParams.get('view') === 'workspace';
   const queryBio = searchParams.get('bio');
   const querySlug = searchParams.get('r');
 
@@ -75,7 +69,7 @@ export default function App() {
       redirectSlug = querySlug;
     } else if (pathname.startsWith('/r/')) {
       redirectSlug = pathname.replace(/^\/r\//, '').split('/')[0];
-    } else if (!isWorkspaceRoute && pathname.length > 1 && !pathname.includes('.') && pathname !== '/' && !pathname.startsWith('/bio')) {
+    } else if (pathname.length > 1 && !pathname.includes('.') && pathname !== '/' && !pathname.startsWith('/bio')) {
       // Check if path matches a known slug or is a direct shortcode
       redirectSlug = pathname.substring(1).split('/')[0];
     }
@@ -105,6 +99,8 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
+  const totalClicks = links.reduce((sum, l) => sum + (l.clicks || 0), 0);
+
   const handleLinkCreated = async (newLinkData) => {
     const created = await createLink(newLinkData);
     await loadData();
@@ -128,130 +124,80 @@ export default function App() {
     return <RedirectHandler slug={redirectSlug} />;
   }
 
-  if (!isWorkspaceRoute) {
-    return <LandingPage onLinkCreated={handleLinkCreated} />;
-  }
-
   return (
-    <div className="caturl-dashboard">
-      <DashboardSidebar
-        isOpen={isSidebarOpen}
-        onClose={() => setIsSidebarOpen(false)}
+    <div className="app-shell" style={{ minHeight: '100vh', backgroundColor: 'var(--bg-page)', color: 'var(--text-primary)' }}>
+      {/* 1. Global Navigation Bar */}
+      <Navbar
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onOpenCreateModal={() => {
           setCreateInitialData(null);
           setIsCreateModalOpen(true);
         }}
-        onOpenAnalytics={() => setIsWorkspaceAnalyticsOpen(true)}
+        onOpenPixelModal={() => setIsPixelModalOpen(true)}
+        onOpenWorkspaceAnalytics={() => setIsWorkspaceAnalyticsOpen(true)}
         onOpenBioStudio={() => setIsBioStudioOpen(true)}
         onOpenBulkModal={() => setIsBulkModalOpen(true)}
         onOpenSafetyModal={() => setIsSafetyModalOpen(true)}
         onOpenErrorBrandingModal={() => setIsErrorBrandingModalOpen(true)}
-        onOpenBackupModal={() => setIsBackupModalOpen(true)}
         onOpenUserManual={() => setIsUserManualOpen(true)}
         onWorkspaceChanged={async (wsId) => {
           setActiveWsId(wsId);
           await setActiveWorkspaceId(wsId);
           await loadData();
         }}
+        totalLinks={links.length}
       />
 
-      <div className="dashboard-main">
-        <header className="dashboard-topbar">
-          <div className="topbar-leading">
-            <button type="button" className="mobile-menu-button" onClick={() => setIsSidebarOpen(true)} aria-label="Open navigation">
-              <Menu size={19} />
-            </button>
-            <div className="topbar-breadcrumb">
-              <span>WORKSPACE</span>
-              <span className="breadcrumb-divider">/</span>
-              <strong>OVERVIEW</strong>
-            </div>
-          </div>
-          <div className="topbar-actions">
-            <span className="topbar-local-state"><span className="local-indicator" />LOCAL DATA</span>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="topbar-icon-button"
-              title={`Switch to ${theme === 'light' ? 'Dark' : 'Light'} Mode`}
-              aria-label="Toggle theme"
-            >
-              {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
-            </button>
-            <button
-              type="button"
-              className="topbar-create-button"
-              onClick={() => {
-                setCreateInitialData(null);
-                setIsCreateModalOpen(true);
-              }}
-            >
-              <Plus size={16} /> <span>NEW LINK</span>
-            </button>
-          </div>
-        </header>
+      {/* Main Content Area */}
+      <div className="app-content" style={{ maxWidth: '1120px', margin: '0 auto', padding: '0 1.25rem' }}>
+        {/* 2. Primary Hero Shortener */}
+        <LandingHero
+          onLinkCreated={handleLinkCreated}
+          onOpenQR={(link) => setActiveQRLink(link)}
+          onOpenSimulator={(link) => setActiveSimulatorLink(link)}
+          onOpenStudioModal={(link) => {
+            setCreateInitialData(link);
+            setIsCreateModalOpen(true);
+          }}
+        />
 
-        <main className="dashboard-content">
-          <section className="dashboard-page-heading" id="dashboard-overview">
+        {/* 3. Link Management Hub */}
+        <main id="hub-section" style={{ margin: '0 auto 4rem', borderTop: '1px solid var(--border-subtle)', paddingTop: '3rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1.25rem' }}>
             <div>
-              <div className="dashboard-overline"><span className="gold-rule" /> CATURL / CONTROL ROOM</div>
-              <h1>Link activity, <span>in focus.</span></h1>
-              <p>Your local workspace for creating, organizing, and reviewing short links.</p>
+              <h2 style={{ fontSize: '1.5rem', fontWeight: '700', letterSpacing: '-0.03em', color: 'var(--text-primary)', marginBottom: '0.25rem' }}>
+                Your short links
+              </h2>
+              <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+                Manage, search, and analyze your active links.
+              </p>
             </div>
-            <div className="dashboard-date">
-              <span>WORKSPACE MODE</span>
-              <strong>PRIVATE · ON THIS DEVICE</strong>
+            <div className="tabular-nums" style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+              {links.length} links • {totalClicks.toLocaleString()} total clicks
             </div>
-          </section>
+          </div>
 
-          <DashboardOverview links={links} onOpenAnalytics={() => setIsWorkspaceAnalyticsOpen(true)} />
-
-          <section className="dashboard-create-section" aria-label="Create a short link">
-            <div className="section-index">01 <span>CREATE</span></div>
-            <LandingHero
-              onLinkCreated={handleLinkCreated}
-              onOpenQR={(link) => setActiveQRLink(link)}
-              onOpenSimulator={(link) => setActiveSimulatorLink(link)}
-              onOpenStudioModal={(link) => {
-                setCreateInitialData(link);
-                setIsCreateModalOpen(true);
-              }}
-            />
-          </section>
-
-          <section id="hub-section" className="dashboard-links-section">
-            <div className="links-section-heading">
-              <div>
-                <div className="section-index">02 <span>MANAGE</span></div>
-                <h2>Your links</h2>
-                <p>Search, copy, inspect, and organize the links saved in this workspace.</p>
-              </div>
-              <div className="links-count-block">
-                <strong className="tabular-nums">{links.length.toLocaleString()}</strong>
-                <span>LINKS IN WORKSPACE</span>
-              </div>
-            </div>
-
-            <LinkList
-              links={links}
-              onDelete={handleDelete}
-              onOpenQR={(link) => setActiveQRLink(link)}
-              onOpenAnalytics={(link) => setActiveAnalyticsLink(link)}
-              onOpenSimulator={(link) => setActiveSimulatorLink(link)}
-            />
-          </section>
+          <LinkList
+            links={links}
+            onDelete={handleDelete}
+            onOpenQR={(link) => setActiveQRLink(link)}
+            onOpenAnalytics={(link) => setActiveAnalyticsLink(link)}
+            onOpenSimulator={(link) => setActiveSimulatorLink(link)}
+          />
         </main>
 
-        <Footer
-          onOpenUserManual={() => setIsUserManualOpen(true)}
-          onOpenCreateModal={() => setIsCreateModalOpen(true)}
-          onOpenBulkModal={() => setIsBulkModalOpen(true)}
-          onOpenWorkspaceAnalytics={() => setIsWorkspaceAnalyticsOpen(true)}
-          onOpenBioStudio={() => setIsBioStudioOpen(true)}
-          onOpenPixelModal={() => setIsPixelModalOpen(true)}
-          onOpenBackupModal={() => setIsBackupModalOpen(true)}
-        />
       </div>
+
+      {/* 7. Footer */}
+      <Footer
+        onOpenUserManual={() => setIsUserManualOpen(true)}
+        onOpenCreateModal={() => setIsCreateModalOpen(true)}
+        onOpenBulkModal={() => setIsBulkModalOpen(true)}
+        onOpenWorkspaceAnalytics={() => setIsWorkspaceAnalyticsOpen(true)}
+        onOpenBioStudio={() => setIsBioStudioOpen(true)}
+        onOpenPixelModal={() => setIsPixelModalOpen(true)}
+      />
 
       {/* 8. Specialized Modals */}
       <LinkCreatorModal
@@ -327,12 +273,6 @@ export default function App() {
       <ErrorBrandingModal
         isOpen={isErrorBrandingModalOpen}
         onClose={() => setIsErrorBrandingModalOpen(false)}
-      />
-
-      <BackupModal
-        isOpen={isBackupModalOpen}
-        onClose={() => setIsBackupModalOpen(false)}
-        onRestoreComplete={() => setTheme(localStorage.getItem('kissurl_theme') || 'dark')}
       />
     </div>
   );
