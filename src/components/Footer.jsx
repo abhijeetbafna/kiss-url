@@ -6,6 +6,7 @@ import {
   Download,
   Layers,
   Link2,
+  ShieldCheck,
   Target,
   UserRound
 } from 'lucide-react';
@@ -27,7 +28,8 @@ export default function Footer({
   onOpenBulkModal,
   onOpenWorkspaceAnalytics,
   onOpenBioStudio,
-  onOpenPixelModal
+  onOpenPixelModal,
+  onOpenBackupModal
 }) {
   return (
     <footer className="site-footer">
@@ -59,6 +61,7 @@ export default function Footer({
               <Download size={13} /> Export JSON
             </button>
           </div>
+          <p className="footer-export-note">CSV and JSON exports are not encrypted.</p>
         </section>
 
         <section>
@@ -72,11 +75,12 @@ export default function Footer({
           <h3>Local tools</h3>
           <FooterLink icon={UserRound} onClick={onOpenBioStudio}>Bio pages</FooterLink>
           <FooterLink icon={Target} onClick={onOpenPixelModal}>Tracking ID settings</FooterLink>
+          <FooterLink icon={ShieldCheck} onClick={onOpenBackupModal}>Encrypted backup &amp; restore</FooterLink>
         </section>
 
         <section className="footer-storage">
           <h3>Where your data lives</h3>
-          <p>Links and click activity are saved in this browser only. They are not uploaded or synced to other devices.</p>
+          <p>Links and click activity stay in this browser and are not synced automatically. Use an encrypted backup to move a snapshot manually.</p>
         </section>
       </div>
 

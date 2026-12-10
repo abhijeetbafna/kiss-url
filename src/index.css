@@ -748,6 +748,11 @@ body {
   font-size: 0.8rem;
 }
 
+.footer-brand .footer-export-note {
+  margin: 0.45rem 0 0;
+  font-size: 0.72rem;
+}
+
 .footer-columns {
   display: grid;
   grid-template-columns: 1.4fr 1fr 1fr 1.1fr;

@@ -16,6 +16,7 @@ import ErrorBrandingModal from './components/ErrorBrandingModal';
 import BulkShortenerModal from './components/BulkShortenerModal';
 import PixelManagerModal from './components/PixelManagerModal';
 import UserManualModal from './components/UserManualModal';
+import BackupModal from './components/BackupModal';
 
 import { 
   getStoredLinks, 
@@ -44,6 +45,7 @@ export default function App() {
   const [isBulkModalOpen, setIsBulkModalOpen] = useState(false);
   const [isSafetyModalOpen, setIsSafetyModalOpen] = useState(false);
   const [isErrorBrandingModalOpen, setIsErrorBrandingModalOpen] = useState(false);
+  const [isBackupModalOpen, setIsBackupModalOpen] = useState(false);
   const [createInitialData, setCreateInitialData] = useState(null);
   const [activeQRLink, setActiveQRLink] = useState(null);
   const [activeAnalyticsLink, setActiveAnalyticsLink] = useState(null);
@@ -197,6 +199,7 @@ export default function App() {
         onOpenWorkspaceAnalytics={() => setIsWorkspaceAnalyticsOpen(true)}
         onOpenBioStudio={() => setIsBioStudioOpen(true)}
         onOpenPixelModal={() => setIsPixelModalOpen(true)}
+        onOpenBackupModal={() => setIsBackupModalOpen(true)}
       />
 
       {/* 8. Specialized Modals */}
@@ -273,6 +276,12 @@ export default function App() {
       <ErrorBrandingModal
         isOpen={isErrorBrandingModalOpen}
         onClose={() => setIsErrorBrandingModalOpen(false)}
+      />
+
+      <BackupModal
+        isOpen={isBackupModalOpen}
+        onClose={() => setIsBackupModalOpen(false)}
+        onRestoreComplete={() => setTheme(localStorage.getItem('kissurl_theme') || 'light')}
       />
     </div>
   );
